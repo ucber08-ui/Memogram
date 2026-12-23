@@ -2,6 +2,8 @@ name: MemoGram Android Build
 
 on:
   workflow_dispatch:
+  push:
+    branches: [memogram-branding-hidden]
 
 jobs:
   build:
