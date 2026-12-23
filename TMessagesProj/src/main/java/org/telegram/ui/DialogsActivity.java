@@ -3365,6 +3365,21 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
 
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
+            // MemoGram: one tap ghost mode; a long press on it or on the title opens hidden chats
+            org.telegram.ui.ActionBar.ActionBarMenuItem ghostItem = menu.addItem(7001,
+                    org.telegram.messenger.MemoFeatures.isGhost() ? R.drawable.memo_ghost_on : R.drawable.memo_ghost);
+            ghostItem.setContentDescription("Ghost Mode");
+            ghostItem.setOnClickListener(v -> {
+                boolean ghost = !org.telegram.messenger.MemoFeatures.isGhost();
+                org.telegram.messenger.MemoFeatures.setGhost(ghost);
+                ghostItem.setIcon(ghost ? R.drawable.memo_ghost_on : R.drawable.memo_ghost);
+                android.widget.Toast.makeText(getParentActivity(), ghost ? "Ghost Mode yoqildi" : "Ghost Mode o'chirildi", android.widget.Toast.LENGTH_SHORT).show();
+            });
+            ghostItem.setOnLongClickListener(v -> {
+                memoOpenHidden();
+                return true;
+            });
+
             optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
             optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
             optionsItem.setOnClickListener(v -> {
@@ -3373,7 +3388,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             });
             // MemoGram: the hidden space has no menu entry, it opens with a long press
             optionsItem.setOnLongClickListener(v -> {
-                MemoHiddenActivity.withPin(this, () -> presentFragment(new MemoHiddenActivity()));
+                memoOpenHidden();
                 return true;
             });
         }
@@ -5266,6 +5281,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 return !actionBar.isActionModeShowed() && super.dispatchTouchEvent(ev);
             }
         };
+        if (initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect) {
+            dialogStoriesCell.memoOnTitleLongClick(this::memoOpenHidden);
+            if (actionBar.getTitleTextView() != null) {
+                actionBar.getTitleTextView().setOnLongClickListener(v -> {
+                    memoOpenHidden();
+                    return true;
+                });
+            }
+        }
         dialogStoriesCell.setActionBar(actionBar);
         dialogStoriesCell.setMenuItemsOffset(isArchive() ? dp(68) : dpf2(16.66f));
         dialogStoriesCell.allowGlobalUpdates = false;
@@ -13567,6 +13591,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
+    private void memoOpenHidden() {
+        MemoHiddenActivity.withPin(this, () -> presentFragment(new MemoHiddenActivity()));
+    }
+
     private void showItemOptions() {
         ItemOptions io = ItemOptions.makeOptions(this, optionsItem);
         io.setColors(getThemedColor(Theme.key_actionBarDefaultTitle), getThemedColor(Theme.key_actionBarDefaultTitle));
@@ -13665,11 +13693,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             presentFragment(new ContactsActivity(null));
         });
         io.add(R.drawable.msg_customize, "MemoGram sozlamalari", () -> presentFragment(new MemoSettingsActivity()));
-        boolean ghost = org.telegram.messenger.MemoFeatures.isGhost();
-        io.add(R.drawable.msg_secret, ghost ? "👻 Ghost Mode: o'chirish" : "👻 Ghost Mode: yoqish", () -> {
-            org.telegram.messenger.MemoFeatures.setGhost(!ghost);
-            android.widget.Toast.makeText(getParentActivity(), ghost ? "Ghost Mode o'chirildi" : "Ghost Mode yoqildi", android.widget.Toast.LENGTH_SHORT).show();
-        });
         io.add(R.drawable.msg_calls, getString(R.string.Calls), () -> {
             presentFragment(new CallLogActivity());
         });

@@ -2245,4 +2245,11 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
             subtitleOverlayContainer.setVisibility(progress > 0 ? VISIBLE : GONE);
         }
     }
+
+    public void memoOnTitleLongClick(Runnable action) {
+        telegramLogoView.setOnLongClickListener(v -> {
+            action.run();
+            return true;
+        });
+    }
 }

@@ -4,14 +4,11 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
 import android.os.Bundle;
-import android.text.InputType;
-import android.text.method.PasswordTransformationMethod;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -39,70 +36,17 @@ public class MemoHiddenActivity extends BaseFragment {
     private Adapter adapter;
     private TextView emptyView;
 
-    /** Asks for the PIN (creating it on first use) and runs onSuccess. */
+    /** Asks for the passcode (creating it on first use) and runs onSuccess. */
     public static void withPin(BaseFragment fragment, Runnable onSuccess) {
-        if (MemoHidden.hasPin()) {
-            ask(fragment, "PIN kodni kiriting", pin -> {
-                if (MemoHidden.checkPin(pin)) {
-                    onSuccess.run();
-                } else {
-                    toast(fragment, MemoHidden.lockedFor() > 0 ? "30 soniyadan keyin urinib ko'ring" : "PIN noto'g'ri");
-                }
-            });
-        } else {
-            ask(fragment, "Yangi PIN (kamida 4 raqam)", first -> {
-                if (first.length() < 4) {
-                    toast(fragment, "PIN juda qisqa");
-                    return;
-                }
-                ask(fragment, "PINni takrorlang", second -> {
-                    if (first.equals(second)) {
-                        MemoHidden.setPin(first);
-                        onSuccess.run();
-                    } else {
-                        toast(fragment, "PINlar mos kelmadi");
-                    }
-                });
-            });
-        }
+        fragment.presentFragment(new MemoPinActivity(onSuccess));
     }
 
-    private interface PinCallback {
-        void run(String pin);
-    }
-
-    private static void toast(BaseFragment fragment, String text) {
-        if (fragment.getParentActivity() != null) {
-            Toast.makeText(fragment.getParentActivity(), text, Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private static void ask(BaseFragment fragment, String title, PinCallback callback) {
-        Context context = fragment.getParentActivity();
-        if (context == null) {
-            return;
-        }
-        EditTextBoldCursor input = new EditTextBoldCursor(context);
-        input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        input.setTransformationMethod(PasswordTransformationMethod.getInstance());
-        input.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
-        input.setGravity(Gravity.CENTER);
-        input.setTextSize(20);
-        FrameLayout container = new FrameLayout(context);
-        container.addView(input, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, 24, 0, 24, 0));
-        AlertDialog.Builder builder = new AlertDialog.Builder(context);
-        builder.setTitle(title);
-        builder.setView(container);
-        builder.setPositiveButton("OK", (dialog, which) -> callback.run(input.getText().toString()));
-        builder.setNegativeButton("Bekor qilish", null);
-        fragment.showDialog(builder.create());
-        input.requestFocus();
-    }
+    private String query = "";
 
     @Override
     public View createView(Context context) {
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
-        actionBar.setTitle("Yashirin joy");
+        actionBar.setTitle("MemoGram");
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
@@ -132,10 +76,33 @@ public class MemoHiddenActivity extends BaseFragment {
             showDialog(builder.create());
             return true;
         });
-        root.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        root.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP, 0, 60, 0, 0));
+
+        EditTextBoldCursor search = new EditTextBoldCursor(context);
+        search.setHint("Chatlarni qidirish");
+        search.setSingleLine(true);
+        search.setTextSize(16);
+        search.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        search.setHintTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
+        search.setBackground(Theme.createRoundRectDrawable(dp(22), Theme.getColor(Theme.key_windowBackgroundGray)));
+        search.setPadding(dp(16), 0, dp(16), 0);
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                query = s.toString().trim().toLowerCase();
+                reload();
+            }
+        });
+        root.addView(search, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 44, Gravity.TOP, 12, 8, 12, 0));
 
         emptyView = new TextView(context);
-        emptyView.setText("Yashirilgan chatlar yo'q.\nChatni bosib turing va \"Yashirish\"ni tanlang.");
+        emptyView.setText("📂\n\nJild bo'sh\nHozircha ushbu jildga tegishli chatlar mavjud emas.");
         emptyView.setGravity(Gravity.CENTER);
         emptyView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
         emptyView.setPadding(dp(32), 0, dp(32), 0);
@@ -148,7 +115,10 @@ public class MemoHiddenActivity extends BaseFragment {
     private void reload() {
         dialogIds.clear();
         for (String id : MemoHidden.ids(currentAccount)) {
-            dialogIds.add(Long.parseLong(id));
+            long did = Long.parseLong(id);
+            if (query.isEmpty() || String.valueOf(nameOf(did)).toLowerCase().contains(query)) {
+                dialogIds.add(did);
+            }
         }
         adapter.notifyDataSetChanged();
         emptyView.setVisibility(dialogIds.isEmpty() ? View.VISIBLE : View.GONE);
