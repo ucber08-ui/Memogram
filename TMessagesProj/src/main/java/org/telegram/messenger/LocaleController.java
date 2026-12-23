@@ -1602,7 +1602,7 @@ public class LocaleController {
             if (value == null) {
                 value = getInstance().getLocalizedString(key + "_other");
             }
-            value = value.replace("%d", "%1$s");
+            value = memoBrand(value).replace("%d", "%1$s");
             value = value.replace("%1$d", "%1$s");
 
             Object[] a = new Object[(args == null ? 0 : args.length) + 1];
@@ -4779,8 +4779,25 @@ public class LocaleController {
         return localizationInternal.getByResName(key);
     }
 
+    private static final java.util.regex.Pattern MEMO_NAME = java.util.regex.Pattern.compile(
+            "(?<![@./_\\-A-Za-z0-9])(Telegram|Телеграм)(?![A-Za-z0-9_]|\\.(?:org|me)| (?:Premium|Stars|Business|Passport|Ad ))");
+
+    /** Shows the app name as MemoGram. Texts that are about Telegram's own services stay as they are. */
+    private static String memoBrand(String value) {
+        if (value == null || !value.contains("Telegram") && !value.contains("Телеграм")
+                || value.contains("official") || value.contains("Terms of Service") || value.contains("Privacy Policy")) {
+            return value;
+        }
+        return MEMO_NAME.matcher(value).replaceAll("MemoGram");
+    }
+
     @Nullable
     private String getStringV2(String key, @StringRes int stringRes, String fallback) {
+        return memoBrand(getRawString(key, stringRes, fallback));
+    }
+
+    @Nullable
+    private String getRawString(String key, @StringRes int stringRes, String fallback) {
         final Context context = ApplicationLoader.applicationContext;
         String value;
 

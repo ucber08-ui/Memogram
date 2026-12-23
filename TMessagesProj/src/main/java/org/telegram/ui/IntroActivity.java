@@ -795,11 +795,15 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             loadTexture(R.drawable.intro_tg_plane, 21);
             loadTexture(v -> {
                 Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                paint.setColor(ThemeColors.TELEGRAM_COLOR); // It's logo color, it should not be colored by the theme
+                paint.setColor(0xFF15213D); // MemoGram logo color
                 int size = dp(ICON_HEIGHT_DP);
                 Bitmap bm = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
                 Canvas c = new Canvas(bm);
                 c.drawCircle(size / 2f, size / 2f, size / 2f, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(size * 0.015f);
+                paint.setColor(0xFFFFFFFF);
+                c.drawCircle(size / 2f, size / 2f, size * 0.44f, paint);
                 return bm;
             }, 22);
             loadTexture(telegramMaskProvider, 23);
