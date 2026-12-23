@@ -579,8 +579,22 @@ public class SearchAdapterHelper {
         }
     }
 
+    private ArrayList<TLObject> memoVisible(ArrayList<TLObject> source) {
+        int account = org.telegram.messenger.UserConfig.selectedAccount;
+        if (org.telegram.messenger.MemoHidden.ids(account).isEmpty()) {
+            return source;
+        }
+        ArrayList<TLObject> visible = new ArrayList<>(source.size());
+        for (TLObject object : source) {
+            if (!org.telegram.messenger.MemoHidden.isHiddenObject(account, object)) {
+                visible.add(object);
+            }
+        }
+        return visible;
+    }
+
     public ArrayList<TLObject> getGlobalSearch() {
-        return globalSearch;
+        return memoVisible(globalSearch);
     }
 
     public ArrayList<Object> getPhoneSearch() {
@@ -588,7 +602,7 @@ public class SearchAdapterHelper {
     }
 
     public ArrayList<TLObject> getLocalServerSearch() {
-        return localServerSearch;
+        return memoVisible(localServerSearch);
     }
 
     public ArrayList<TLObject> getGroupSearch() {

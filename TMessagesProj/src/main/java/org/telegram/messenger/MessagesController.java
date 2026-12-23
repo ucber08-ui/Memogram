@@ -8673,6 +8673,11 @@ public class MessagesController extends BaseController implements NotificationCe
                         });
                     }
                 }
+            } else if (MemoFeatures.get(MemoFeatures.GHOST_ONLINE) && System.currentTimeMillis() - memoLastOffline > 15000) {
+                memoLastOffline = System.currentTimeMillis();
+                TL_account.updateStatus req = new TL_account.updateStatus();
+                req.offline = true;
+                getConnectionsManager().sendRequest(req, (response, error) -> {});
             } else if (statusSettingState != 2 && !offlineSent && Math.abs(System.currentTimeMillis() - getConnectionsManager().getPauseTime()) >= 2000) {
                 statusSettingState = 2;
                 if (statusRequest != 0) {
@@ -12586,18 +12591,22 @@ public class MessagesController extends BaseController implements NotificationCe
                     return;
                 }
                 req.id.add(messageObject.getId());
-                getConnectionsManager().sendRequest(req, (response, error) -> {
+                if (!MemoFeatures.get(MemoFeatures.GHOST_READ)) {
+                    getConnectionsManager().sendRequest(req, (response, error) -> {
 
-                });
+                    });
+                }
             } else {
                 TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
                 req.id.add(messageObject.getId());
-                getConnectionsManager().sendRequest(req, (response, error) -> {
-                    if (error == null) {
-                        TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
-                        processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
-                    }
-                });
+                if (!MemoFeatures.get(MemoFeatures.GHOST_READ)) {
+                    getConnectionsManager().sendRequest(req, (response, error) -> {
+                        if (error == null) {
+                            TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
+                            processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
+                        }
+                    });
+                }
             }
         }
     }
@@ -12611,18 +12620,22 @@ public class MessagesController extends BaseController implements NotificationCe
                 return;
             }
             req.id.add(mid);
-            getConnectionsManager().sendRequest(req, (response, error) -> {
+            if (!MemoFeatures.get(MemoFeatures.GHOST_READ)) {
+                getConnectionsManager().sendRequest(req, (response, error) -> {
 
-            });
+                });
+            }
         } else {
             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
             req.id.add(mid);
-            getConnectionsManager().sendRequest(req, (response, error) -> {
-                if (error == null) {
-                    TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
-                    processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
-                }
-            });
+            if (!MemoFeatures.get(MemoFeatures.GHOST_READ)) {
+                getConnectionsManager().sendRequest(req, (response, error) -> {
+                    if (error == null) {
+                        TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
+                        processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
+                    }
+                });
+            }
         }
     }
 
@@ -12687,23 +12700,31 @@ public class MessagesController extends BaseController implements NotificationCe
             TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
             req.channel = inputChannel;
             req.id.add(mid);
-            getConnectionsManager().sendRequest(req, (response, error) -> {
-                if (newTaskId != 0) {
-                    getMessagesStorage().removePendingTask(newTaskId);
-                }
-            });
+            if (!MemoFeatures.get(MemoFeatures.GHOST_READ)) {
+                getConnectionsManager().sendRequest(req, (response, error) -> {
+                    if (newTaskId != 0) {
+                        getMessagesStorage().removePendingTask(newTaskId);
+                    }
+                });
+            } else if (newTaskId != 0) {
+                getMessagesStorage().removePendingTask(newTaskId);
+            }
         } else {
             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
             req.id.add(mid);
-            getConnectionsManager().sendRequest(req, (response, error) -> {
-                if (error == null) {
-                    TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
-                    processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
-                }
-                if (newTaskId != 0) {
-                    getMessagesStorage().removePendingTask(newTaskId);
-                }
-            });
+            if (!MemoFeatures.get(MemoFeatures.GHOST_READ)) {
+                getConnectionsManager().sendRequest(req, (response, error) -> {
+                    if (error == null) {
+                        TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
+                        processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
+                    }
+                    if (newTaskId != 0) {
+                        getMessagesStorage().removePendingTask(newTaskId);
+                    }
+                });
+            } else if (newTaskId != 0) {
+                getMessagesStorage().removePendingTask(newTaskId);
+            }
         }
     }
 
@@ -12724,6 +12745,32 @@ public class MessagesController extends BaseController implements NotificationCe
         if (ttl > 0) {
             int time = getConnectionsManager().getCurrentTime();
             getMessagesStorage().createTaskForSecretChat(chat.id, time, time, 0, randomIds);
+        }
+    }
+
+    private long memoLastOffline;
+
+    /** Sends a read receipt on request while ghost mode is on. */
+    public void memoSendRead(long dialogId, int maxId) {
+        if (DialogObject.isEncryptedDialog(dialogId)) {
+            return;
+        }
+        TLRPC.InputPeer peer = getInputPeer(dialogId);
+        if (peer instanceof TLRPC.TL_inputPeerChannel) {
+            TLRPC.TL_channels_readHistory req = new TLRPC.TL_channels_readHistory();
+            req.channel = getInputChannel(-dialogId);
+            req.max_id = maxId;
+            getConnectionsManager().sendRequest(req, (response, error) -> {});
+        } else {
+            TLRPC.TL_messages_readHistory req = new TLRPC.TL_messages_readHistory();
+            req.peer = peer;
+            req.max_id = maxId;
+            getConnectionsManager().sendRequest(req, (response, error) -> {
+                if (response instanceof TLRPC.TL_messages_affectedMessages) {
+                    TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
+                    processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
+                }
+            });
         }
     }
 

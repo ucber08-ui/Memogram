@@ -3371,9 +3371,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 getContactsController().loadGlobalPrivacySetting();
                 showItemOptions();
             });
+            // MemoGram: the hidden space has no menu entry, it opens with a long press
             optionsItem.setOnLongClickListener(v -> {
-                getContactsController().loadGlobalPrivacySetting();
-                showItemOptions();
+                MemoHiddenActivity.withPin(this, () -> presentFragment(new MemoHiddenActivity()));
                 return true;
             });
         }
@@ -13665,7 +13665,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             presentFragment(new ContactsActivity(null));
         });
         io.add(R.drawable.msg_customize, "MemoGram sozlamalari", () -> presentFragment(new MemoSettingsActivity()));
-        io.add(R.drawable.msg_secret, "Yashirin joy", () -> MemoHiddenActivity.withPin(this, () -> presentFragment(new MemoHiddenActivity())));
+        boolean ghost = org.telegram.messenger.MemoFeatures.isGhost();
+        io.add(R.drawable.msg_secret, ghost ? "👻 Ghost Mode: o'chirish" : "👻 Ghost Mode: yoqish", () -> {
+            org.telegram.messenger.MemoFeatures.setGhost(!ghost);
+            android.widget.Toast.makeText(getParentActivity(), ghost ? "Ghost Mode o'chirildi" : "Ghost Mode yoqildi", android.widget.Toast.LENGTH_SHORT).show();
+        });
         io.add(R.drawable.msg_calls, getString(R.string.Calls), () -> {
             presentFragment(new CallLogActivity());
         });

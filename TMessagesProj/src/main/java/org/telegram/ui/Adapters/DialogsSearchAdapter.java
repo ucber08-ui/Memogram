@@ -946,6 +946,11 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
     }
 
     private void setRecentSearch(ArrayList<RecentSearchObject> arrayList, LongSparseArray<RecentSearchObject> hashMap) {
+        for (int a = arrayList.size() - 1; a >= 0; a--) {
+            if (org.telegram.messenger.MemoHidden.isHidden(currentAccount, arrayList.get(a).did)) {
+                arrayList.remove(a);
+            }
+        }
         recentSearchObjects = arrayList;
         recentSearchObjectsById = hashMap;
         for (int a = 0; a < recentSearchObjects.size(); a++) {
@@ -1008,6 +1013,14 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                 searchResultMessages.clear();
             }
             searchWas = true;
+            for (int i = result.size() - 1; i >= 0; --i) {
+                if (org.telegram.messenger.MemoHidden.isHiddenObject(currentAccount, result.get(i))) {
+                    result.remove(i);
+                    if (i < names.size()) {
+                        names.remove(i);
+                    }
+                }
+            }
             for (int i = 0; i < result.size(); ++i) {
                 if (!filter(result.get(i))) {
                     result.remove(i);

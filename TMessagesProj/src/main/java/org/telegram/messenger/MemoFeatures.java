@@ -29,6 +29,16 @@ public class MemoFeatures {
         prefs().edit().putBoolean(key, value).apply();
     }
 
+    public static boolean isGhost() {
+        return get(GHOST_READ) && get(GHOST_TYPING) && get(GHOST_ONLINE);
+    }
+
+    public static void setGhost(boolean value) {
+        set(GHOST_READ, value);
+        set(GHOST_TYPING, value);
+        set(GHOST_ONLINE, value);
+    }
+
     private static String owned(String name, int account) {
         return name + "_" + UserConfig.getInstance(account).getClientUserId();
     }

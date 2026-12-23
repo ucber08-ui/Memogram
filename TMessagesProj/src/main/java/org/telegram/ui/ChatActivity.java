@@ -1304,6 +1304,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_GIFT_ONCHAIN_OFFER_DECLINE = 119;
     public final static int OPTION_MEMO_HIDE = 900;
     public final static int OPTION_MEMO_TRANSLATE = 901;
+    public final static int OPTION_MEMO_READ = 902;
     private final static int memo_lock = 900;
     private final static int memo_show_hidden = 901;
 
@@ -32794,6 +32795,11 @@ public class ChatActivity extends BaseFragment implements
                 items.add(memoHidden ? "Xabarni ko'rsatish" : "Xabarni yashirish");
                 options.add(OPTION_MEMO_HIDE);
                 icons.add(R.drawable.msg_secret);
+                if (org.telegram.messenger.MemoFeatures.get(org.telegram.messenger.MemoFeatures.GHOST_READ) && !selectedObject.isOut()) {
+                    items.add("O'qildi deb belgilash");
+                    options.add(OPTION_MEMO_READ);
+                    icons.add(R.drawable.msg_markread);
+                }
                 CharSequence memoCaption = getMessageCaption(selectedObject, selectedObjectGroup);
                 if (memoCaption != null || selectedObject.type == MessageObject.TYPE_TEXT && !TextUtils.isEmpty(selectedObject.messageOwner.message)) {
                     items.add("MemoGram tarjima");
@@ -35150,6 +35156,10 @@ public class ChatActivity extends BaseFragment implements
                     org.telegram.messenger.MemoFeatures.setMessageHidden(currentAccount, target.getDialogId(), target.getId(), hide);
                 }
                 memoRefreshRows();
+                break;
+            }
+            case OPTION_MEMO_READ: {
+                getMessagesController().memoSendRead(selectedObject.getDialogId(), selectedObject.getId());
                 break;
             }
             case OPTION_MEMO_TRANSLATE: {

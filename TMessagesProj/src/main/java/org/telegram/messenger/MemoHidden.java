@@ -40,6 +40,18 @@ public class MemoHidden {
         prefs().edit().putStringSet(key(account), set).apply();
     }
 
+    /** True for a user, chat or secret chat object that belongs to a hidden dialog. */
+    public static boolean isHiddenObject(int account, Object object) {
+        if (object instanceof org.telegram.tgnet.TLRPC.User) {
+            return isHidden(account, ((org.telegram.tgnet.TLRPC.User) object).id);
+        } else if (object instanceof org.telegram.tgnet.TLRPC.Chat) {
+            return isHidden(account, -((org.telegram.tgnet.TLRPC.Chat) object).id);
+        } else if (object instanceof org.telegram.tgnet.TLRPC.EncryptedChat) {
+            return isHidden(account, DialogObject.makeEncryptedDialogId(((org.telegram.tgnet.TLRPC.EncryptedChat) object).id));
+        }
+        return false;
+    }
+
     public static boolean hasPin() {
         return prefs().contains("pin_hash");
     }
