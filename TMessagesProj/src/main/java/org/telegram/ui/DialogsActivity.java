@@ -716,6 +716,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private final static int add_to_folder = 109;
     private final static int remove_from_folder = 110;
     private final static int community_ungroup = 111;
+    private final static int memo_hide = 200;
 
     private final static int ARCHIVE_ITEM_STATE_PINNED = 0;
     private final static int ARCHIVE_ITEM_STATE_SHOWED = 1;
@@ -3948,6 +3949,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         undoView.showWithAction(did, UndoView.ACTION_REMOVED_FROM_FOLDER, neverShow.size(), filter, null, null);
                     }
                     hideActionMode(false);
+                } else if (id == memo_hide) {
+                    ArrayList<Long> toHide = new ArrayList<>(selectedDialogs);
+                    MemoHiddenActivity.withPin(DialogsActivity.this, () -> {
+                        for (long did : toHide) {
+                            org.telegram.messenger.MemoHidden.setHidden(currentAccount, did, true);
+                        }
+                        hideActionMode(false);
+                        getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+                    });
                 } else if (id == pin || id == read || id == delete || id == clear || id == mute || id == archive || id == block || id == archive2 || id == pin2) {
                     performSelectedDialogsAction(selectedDialogs, id, true, false);
                 }
@@ -6698,6 +6708,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         readItem = otherItem.addSubItem(read, R.drawable.msg_markread, LocaleController.getString(R.string.MarkAsRead));
         clearItem = otherItem.addSubItem(clear, R.drawable.msg_clear, LocaleController.getString(R.string.ClearHistory));
         blockItem = otherItem.addSubItem(block, R.drawable.msg_block, LocaleController.getString(R.string.BlockUser));
+        otherItem.addSubItem(memo_hide, R.drawable.msg_secret, "Yashirish");
 
         muteItem.setOnLongClickListener(e -> {
             performSelectedDialogsAction(selectedDialogs, mute, true, true);
@@ -11173,6 +11184,21 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @NonNull
     public ArrayList<TLRPC.Dialog> getDialogsArray(int currentAccount, int dialogsType, int folderId, boolean frozen) {
+        ArrayList<TLRPC.Dialog> all = getAllDialogsArray(currentAccount, dialogsType, folderId, frozen);
+        java.util.Set<String> hidden = org.telegram.messenger.MemoHidden.ids(currentAccount);
+        if (hidden.isEmpty()) {
+            return all;
+        }
+        ArrayList<TLRPC.Dialog> visible = new ArrayList<>(all.size());
+        for (TLRPC.Dialog dialog : all) {
+            if (dialog instanceof DialogsHeader || !hidden.contains(Long.toString(dialog.id))) {
+                visible.add(dialog);
+            }
+        }
+        return visible;
+    }
+
+    private ArrayList<TLRPC.Dialog> getAllDialogsArray(int currentAccount, int dialogsType, int folderId, boolean frozen) {
         if (frozen && frozenDialogsList != null) {
             return frozenDialogsList;
         }
@@ -13638,6 +13664,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         io.add(R.drawable.msg_contacts, getString(R.string.Contacts), () -> {
             presentFragment(new ContactsActivity(null));
         });
+        io.add(R.drawable.msg_secret, "Yashirin joy", () -> MemoHiddenActivity.withPin(this, () -> presentFragment(new MemoHiddenActivity())));
         io.add(R.drawable.msg_calls, getString(R.string.Calls), () -> {
             presentFragment(new CallLogActivity());
         });

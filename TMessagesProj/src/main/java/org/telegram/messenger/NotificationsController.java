@@ -1088,6 +1088,26 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     public void processNewMessages(ArrayList<MessageObject> messageObjects, boolean isLast, boolean isFcm, CountDownLatch countDownLatch) {
+        // MemoGram: no notifications for hidden chats
+        ArrayList<MessageObject> visible = messageObjects;
+        if (messageObjects != null) {
+            visible = new ArrayList<>(messageObjects.size());
+            for (MessageObject object : messageObjects) {
+                if (object == null || !MemoHidden.isHidden(currentAccount, object.getDialogId())) {
+                    visible.add(object);
+                }
+            }
+            if (visible.isEmpty() && !messageObjects.isEmpty()) {
+                if (countDownLatch != null) {
+                    countDownLatch.countDown();
+                }
+                return;
+            }
+        }
+        processVisibleMessages(visible, isLast, isFcm, countDownLatch);
+    }
+
+    private void processVisibleMessages(ArrayList<MessageObject> messageObjects, boolean isLast, boolean isFcm, CountDownLatch countDownLatch) {
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("NotificationsController: processNewMessages msgs.size()=" + (messageObjects == null ? "null" : messageObjects.size()) + " isLast=" + isLast + " isFcm=" + isFcm + ")");
         }
