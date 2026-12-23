@@ -1,4 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="memogram_icon_background">#FFFFFF</color>
+    <color name="memogram_clear">#00000000</color>
+    <string name="MemoIcon_midnight">Midnight</string>
+    <string name="MemoIcon_sulphur">Sulphur</string>
+    <string name="MemoIcon_space">Space</string>
+    <string name="MemoIcon_moon">Moon</string>
+    <string name="MemoIcon_bahor">Spring</string>
+    <string name="MemoIcon_yoz">Summer</string>
+    <string name="MemoIcon_kuz">Autumn</string>
+    <string name="MemoIcon_qish">Winter</string>
+    <string name="MemoIcon_okean">Okean</string>
+    <string name="MemoIcon_violet">Violet</string>
+    <string name="MemoIcon_hologram">Hologram</string>
+    <string name="MemoIcon_windows">Windows</string>
+    <string name="MemoIcon_okean2">Okean 2</string>
+    <string name="MemoIcon_violet2">Violet 2</string>
+    <string name="MemoIcon_hologram2">Hologram 2</string>
+    <string name="MemoIcon_windows2">Windows 2</string>
+    <string name="MemoIcon_turbo">Turbo</string>
+    <string name="MemoIcon_titanium">Titanium</string>
+    <string name="MemoIcon_technology">Technology</string>
+    <string name="MemoIcon_code">Code</string>
 </resources>

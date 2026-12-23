@@ -289,6 +289,7 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
 
         private void bind(LauncherIconController.LauncherIcon icon) {
             iconView.setImageResource(icon.background);
+            iconView.setBackgroundOuterPadding(AndroidUtilities.dp(icon == LauncherIconController.LauncherIcon.DEFAULT ? 42 : 12));
 
             MarginLayoutParams params = (MarginLayoutParams) titleView.getLayoutParams();
             if (icon.premium && !UserConfig.hasPremiumOnAccounts()) {
