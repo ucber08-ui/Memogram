@@ -2,6 +2,9 @@ name: MemoGram Android Build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - master
 
 jobs:
   build:
@@ -19,7 +22,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Check Gradle tasks
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android dependencies
+        run: |
+          sdkmanager "platform-tools"
+          sdkmanager "platforms;android-36"
+          sdkmanager "build-tools;36.0.0"
+          sdkmanager "ndk;27.2.12479018"
+          sdkmanager "cmake;3.22.1"
+
+      - name: Build MemoGram APK
         run: |
           chmod +x gradlew
-          ./gradlew tasks --all
+          ./gradlew :TMessagesProj_App:assembleAfatRelease --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MemoGram-APK
+          path: TMessagesProj_App/build/outputs/apk/**/*.apk
+          if-no-files-found: error
