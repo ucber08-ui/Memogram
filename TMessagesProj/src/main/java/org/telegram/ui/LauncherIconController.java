@@ -35,26 +35,26 @@ public class LauncherIconController {
 
     public enum LauncherIcon {
         DEFAULT("DefaultIcon", R.color.memogram_icon_background, R.mipmap.memogram_foreground, R.string.AppIconDefault),
-        MIDNIGHT("Memo_midnight", R.mipmap.memo_midnight, R.color.memogram_clear, R.string.MemoIcon_midnight),
-        SULPHUR("Memo_sulphur", R.mipmap.memo_sulphur, R.color.memogram_clear, R.string.MemoIcon_sulphur),
-        SPACE("Memo_space", R.mipmap.memo_space, R.color.memogram_clear, R.string.MemoIcon_space),
-        MOON("Memo_moon", R.mipmap.memo_moon, R.color.memogram_clear, R.string.MemoIcon_moon),
-        BAHOR("Memo_bahor", R.mipmap.memo_bahor, R.color.memogram_clear, R.string.MemoIcon_bahor),
-        YOZ("Memo_yoz", R.mipmap.memo_yoz, R.color.memogram_clear, R.string.MemoIcon_yoz),
-        KUZ("Memo_kuz", R.mipmap.memo_kuz, R.color.memogram_clear, R.string.MemoIcon_kuz),
-        QISH("Memo_qish", R.mipmap.memo_qish, R.color.memogram_clear, R.string.MemoIcon_qish),
-        OKEAN("Memo_okean", R.mipmap.memo_okean, R.color.memogram_clear, R.string.MemoIcon_okean),
-        VIOLET("Memo_violet", R.mipmap.memo_violet, R.color.memogram_clear, R.string.MemoIcon_violet),
-        HOLOGRAM("Memo_hologram", R.mipmap.memo_hologram, R.color.memogram_clear, R.string.MemoIcon_hologram),
-        WINDOWS("Memo_windows", R.mipmap.memo_windows, R.color.memogram_clear, R.string.MemoIcon_windows),
-        OKEAN2("Memo_okean2", R.mipmap.memo_okean2, R.color.memogram_clear, R.string.MemoIcon_okean2),
-        VIOLET2("Memo_violet2", R.mipmap.memo_violet2, R.color.memogram_clear, R.string.MemoIcon_violet2),
-        HOLOGRAM2("Memo_hologram2", R.mipmap.memo_hologram2, R.color.memogram_clear, R.string.MemoIcon_hologram2),
-        WINDOWS2("Memo_windows2", R.mipmap.memo_windows2, R.color.memogram_clear, R.string.MemoIcon_windows2),
-        TURBO("Memo_turbo", R.mipmap.memo_turbo, R.color.memogram_clear, R.string.MemoIcon_turbo),
-        TITANIUM("Memo_titanium", R.mipmap.memo_titanium, R.color.memogram_clear, R.string.MemoIcon_titanium),
-        TECHNOLOGY("Memo_technology", R.mipmap.memo_technology, R.color.memogram_clear, R.string.MemoIcon_technology),
-        CODE("Memo_code", R.mipmap.memo_code, R.color.memogram_clear, R.string.MemoIcon_code);
+        MIDNIGHT("Memo_midnight", R.drawable.memo_prev_midnight, R.color.memogram_clear, R.string.MemoIcon_midnight),
+        SULPHUR("Memo_sulphur", R.drawable.memo_prev_sulphur, R.color.memogram_clear, R.string.MemoIcon_sulphur),
+        SPACE("Memo_space", R.drawable.memo_prev_space, R.color.memogram_clear, R.string.MemoIcon_space),
+        MOON("Memo_moon", R.drawable.memo_prev_moon, R.color.memogram_clear, R.string.MemoIcon_moon),
+        BAHOR("Memo_bahor", R.drawable.memo_prev_bahor, R.color.memogram_clear, R.string.MemoIcon_bahor),
+        YOZ("Memo_yoz", R.drawable.memo_prev_yoz, R.color.memogram_clear, R.string.MemoIcon_yoz),
+        KUZ("Memo_kuz", R.drawable.memo_prev_kuz, R.color.memogram_clear, R.string.MemoIcon_kuz),
+        QISH("Memo_qish", R.drawable.memo_prev_qish, R.color.memogram_clear, R.string.MemoIcon_qish),
+        OKEAN("Memo_okean", R.drawable.memo_prev_okean, R.color.memogram_clear, R.string.MemoIcon_okean),
+        VIOLET("Memo_violet", R.drawable.memo_prev_violet, R.color.memogram_clear, R.string.MemoIcon_violet),
+        HOLOGRAM("Memo_hologram", R.drawable.memo_prev_hologram, R.color.memogram_clear, R.string.MemoIcon_hologram),
+        WINDOWS("Memo_windows", R.drawable.memo_prev_windows, R.color.memogram_clear, R.string.MemoIcon_windows),
+        OKEAN2("Memo_okean2", R.drawable.memo_prev_okean2, R.color.memogram_clear, R.string.MemoIcon_okean2),
+        VIOLET2("Memo_violet2", R.drawable.memo_prev_violet2, R.color.memogram_clear, R.string.MemoIcon_violet2),
+        HOLOGRAM2("Memo_hologram2", R.drawable.memo_prev_hologram2, R.color.memogram_clear, R.string.MemoIcon_hologram2),
+        WINDOWS2("Memo_windows2", R.drawable.memo_prev_windows2, R.color.memogram_clear, R.string.MemoIcon_windows2),
+        TURBO("Memo_turbo", R.drawable.memo_prev_turbo, R.color.memogram_clear, R.string.MemoIcon_turbo),
+        TITANIUM("Memo_titanium", R.drawable.memo_prev_titanium, R.color.memogram_clear, R.string.MemoIcon_titanium),
+        TECHNOLOGY("Memo_technology", R.drawable.memo_prev_technology, R.color.memogram_clear, R.string.MemoIcon_technology),
+        CODE("Memo_code", R.drawable.memo_prev_code, R.color.memogram_clear, R.string.MemoIcon_code);
 
         public final String key;
         public final int background;
@@ -63,6 +63,12 @@ public class LauncherIconController {
         public final boolean premium;
 
         private ComponentName componentName;
+
+        /** Names added by MemoGram are not in the language packs, so they come from Android resources. */
+        public String getTitle() {
+            return this == DEFAULT ? org.telegram.messenger.LocaleController.getString(title)
+                    : ApplicationLoader.applicationContext.getString(title);
+        }
 
         public ComponentName getComponentName(Context ctx) {
             if (componentName == null) {

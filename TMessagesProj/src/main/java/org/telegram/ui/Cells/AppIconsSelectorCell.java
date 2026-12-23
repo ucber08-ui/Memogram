@@ -289,11 +289,15 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
 
         private void bind(LauncherIconController.LauncherIcon icon) {
             iconView.setImageResource(icon.background);
-            iconView.setBackgroundOuterPadding(AndroidUtilities.dp(icon == LauncherIconController.LauncherIcon.DEFAULT ? 42 : 12));
+            boolean fullArt = icon != LauncherIconController.LauncherIcon.DEFAULT;
+            iconView.setPadding(AndroidUtilities.dp(fullArt ? 0 : 8));
+            iconView.setOuterPadding(AndroidUtilities.dp(fullArt ? 0 : 5));
+            iconView.setBackgroundOuterPadding(AndroidUtilities.dp(fullArt ? 0 : 42));
+            iconView.setSquare(fullArt);
 
             MarginLayoutParams params = (MarginLayoutParams) titleView.getLayoutParams();
             if (icon.premium && !UserConfig.hasPremiumOnAccounts()) {
-                SpannableString str = new SpannableString("d " + LocaleController.getString(icon.title));
+                SpannableString str = new SpannableString("d " + icon.getTitle());
                 ColoredImageSpan span = new ColoredImageSpan(R.drawable.msg_mini_premiumlock);
                 span.setTopOffset(1);
                 span.setSize(AndroidUtilities.dp(13));
@@ -303,7 +307,7 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
                 titleView.setText(str);
             } else {
                 params.rightMargin = 0;
-                titleView.setText(LocaleController.getString(icon.title));
+                titleView.setText(icon.getTitle());
             }
             setSelected(LauncherIconController.isEnabled(icon), false);
         }
@@ -334,6 +338,15 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
             setPadding(padding, padding, padding, padding);
         }
 
+        private boolean square;
+
+        /** Shows the whole picture with rounded corners instead of a circle. */
+        public void setSquare(boolean square) {
+            this.square = square;
+            updatePath();
+            invalidate();
+        }
+
         public void setOuterPadding(int outerPadding) {
             this.outerPadding = outerPadding;
         }
@@ -358,6 +371,12 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
 
         private void updatePath() {
             path.rewind();
+            if (square) {
+                AndroidUtilities.rectTmp.set(0, 0, getWidth(), getHeight());
+                float radius = getWidth() * 0.23f;
+                path.addRoundRect(AndroidUtilities.rectTmp, radius, radius, Path.Direction.CW);
+                return;
+            }
             path.addCircle(getWidth() / 2f, getHeight() / 2f, Math.min(getWidth() - getPaddingLeft() - getPaddingRight(), getHeight() - getPaddingTop() - getPaddingBottom()) / 2f, Path.Direction.CW);
         }
     }
