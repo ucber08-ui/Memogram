@@ -17770,6 +17770,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     message.attachPath = "";
                 }
 
+                MemoAntiDelete.onEdit(currentAccount, message);
                 ImageLoader.saveMessageThumbs(message);
                 AndroidUtilities.runOnUIThread(() -> {
                     getSendMessagesHelper().onMessageEdited(message);
@@ -19347,6 +19348,31 @@ public class MessagesController extends BaseController implements NotificationCe
         LongSparseIntArray markAsReadMessagesOutboxFinal = markAsReadMessagesOutbox;
         LongSparseArray<ArrayList<Integer>> markContentAsReadMessagesFinal = markContentAsReadMessages;
         SparseIntArray markAsReadEncryptedFinal = markAsReadEncrypted;
+        // MemoGram: messages that can be kept stay in the chat with a "deleted" mark
+        if (deletedMessages != null) {
+            for (int a = deletedMessages.size() - 1; a >= 0; a--) {
+                ArrayList<TLRPC.Message> kept = MemoAntiDelete.keep(currentAccount, deletedMessages.keyAt(a), deletedMessages.valueAt(a));
+                LongSparseArray<ArrayList<MessageObject>> marked = new LongSparseArray<>();
+                for (TLRPC.Message message : kept) {
+                    ArrayList<MessageObject> list = marked.get(message.dialog_id);
+                    if (list == null) {
+                        marked.put(message.dialog_id, list = new ArrayList<>());
+                    }
+                    list.add(new MessageObject(currentAccount, message, true, true));
+                }
+                if (marked.size() != 0) {
+                    AndroidUtilities.runOnUIThread(() -> {
+                        for (int b = 0; b < marked.size(); b++) {
+                            getNotificationCenter().postNotificationName(NotificationCenter.replaceMessagesObjects, marked.keyAt(b), marked.valueAt(b), false);
+                        }
+                        getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+                    });
+                }
+                if (deletedMessages.valueAt(a).isEmpty()) {
+                    deletedMessages.removeAt(a);
+                }
+            }
+        }
         LongSparseArray<ArrayList<Integer>> deletedMessagesFinal = deletedMessages;
         LongSparseArray<ArrayList<Integer>> deletedQuickRepliesMessagesFinal = deletedQuickReplyMessages;
         LongSparseArray<ArrayList<Integer>> scheduledDeletedMessagesFinal = scheduledDeletedMessages;
@@ -19559,7 +19585,6 @@ public class MessagesController extends BaseController implements NotificationCe
                 long key = deletedMessages.keyAt(a);
                 ArrayList<Integer> arrayList = deletedMessages.valueAt(a);
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
-                    MemoAntiDelete.record(currentAccount, key, arrayList);
                     ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(key, arrayList, false, true, 0, 0);
                     getMessagesStorage().updateDialogsWithDeletedMessages(key, -key, arrayList, dialogIds);
                 });
