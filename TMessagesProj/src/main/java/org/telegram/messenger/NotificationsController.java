@@ -1093,7 +1093,7 @@ public class NotificationsController extends BaseController implements Notificat
         if (messageObjects != null) {
             visible = new ArrayList<>(messageObjects.size());
             for (MessageObject object : messageObjects) {
-                if (object == null || !MemoHidden.isHidden(currentAccount, object.getDialogId())) {
+                if (object == null || !MemoHidden.isHidden(currentAccount, object.getDialogId()) && !MemoFeatures.isLocked(currentAccount, object.getDialogId())) {
                     visible.add(object);
                 }
             }

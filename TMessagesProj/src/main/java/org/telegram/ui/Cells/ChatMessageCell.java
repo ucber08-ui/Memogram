@@ -1848,6 +1848,21 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private final Path sPath = new Path();
     public BotForumHelper.BotDraftAnimationsPool draftAnimationsPool;
 
+    /** Set while the user asks to see hidden messages. */
+    public static boolean memoShowHidden;
+
+    private boolean memoIsHidden() {
+        return !memoShowHidden && currentMessageObject != null
+                && org.telegram.messenger.MemoFeatures.isMessageHidden(currentAccount, currentMessageObject.getDialogId(), currentMessageObject.getId());
+    }
+
+    @Override
+    public void draw(Canvas canvas) {
+        if (!memoIsHidden()) {
+            super.draw(canvas);
+        }
+    }
+
     public ChatMessageCell(Context context, int currentAccount) {
         this(context, currentAccount, false, null, null);
     }
@@ -12226,6 +12241,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (memoIsHidden()) {
+            setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), 0);
+            return;
+        }
         if (currentMessageObject != null && (currentMessageObject.checkLayout() || lastHeight != AndroidUtilities.displaySize.y)) {
             inLayout = true;
             MessageObject messageObject = currentMessageObject;

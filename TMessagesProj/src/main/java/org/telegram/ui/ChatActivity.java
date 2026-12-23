@@ -1302,6 +1302,117 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_SEND_MONEY = 117;
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
     public final static int OPTION_GIFT_ONCHAIN_OFFER_DECLINE = 119;
+    public final static int OPTION_MEMO_HIDE = 900;
+    public final static int OPTION_MEMO_TRANSLATE = 901;
+    private final static int memo_lock = 900;
+    private final static int memo_show_hidden = 901;
+
+    private int memoUnlockedGeneration = -1;
+    private android.app.Dialog memoLockDialog;
+
+    private void memoRefreshRows() {
+        if (chatListView == null) {
+            return;
+        }
+        for (int i = 0; i < chatListView.getChildCount(); i++) {
+            chatListView.getChildAt(i).requestLayout();
+            chatListView.getChildAt(i).invalidate();
+        }
+        if (chatAdapter != null) {
+            chatAdapter.notifyDataSetChanged(false);
+        }
+    }
+
+    private void memoTranslate(MessageObject object, MessageObject.GroupedMessages group) {
+        CharSequence source = getMessageCaption(object, group);
+        if (source == null && object.messageOwner != null) {
+            source = object.messageOwner.message;
+        }
+        if (TextUtils.isEmpty(source) || getParentActivity() == null) {
+            return;
+        }
+        final String text = source.toString();
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle("Qaysi tilga? (matn MyMemory xizmatiga yuboriladi)");
+        builder.setItems(org.telegram.messenger.MemoTranslator.NAMES, (dialog, which) ->
+                org.telegram.messenger.MemoTranslator.translate(text, org.telegram.messenger.MemoTranslator.CODES[which], (result, error) -> {
+                    if (getParentActivity() == null) {
+                        return;
+                    }
+                    AlertDialog.Builder answer = new AlertDialog.Builder(getParentActivity());
+                    answer.setTitle("Tarjima");
+                    answer.setMessage(error != null ? error : result);
+                    answer.setPositiveButton("OK", null);
+                    showDialog(answer.create());
+                }));
+        showDialog(builder.create());
+    }
+
+    private boolean memoNeedsUnlock() {
+        return org.telegram.messenger.MemoFeatures.isLocked(currentAccount, getDialogId())
+                && memoUnlockedGeneration != org.telegram.messenger.MemoFeatures.lockGeneration;
+    }
+
+    private void memoDismissLock() {
+        if (memoLockDialog != null) {
+            android.app.Dialog dialog = memoLockDialog;
+            memoLockDialog = null;
+            dialog.dismiss();
+        }
+    }
+
+    /** Covers a locked chat until the right PIN is entered. */
+    private void memoCheckLock() {
+        if (contentView == null || getParentActivity() == null) {
+            return;
+        }
+        if (!memoNeedsUnlock()) {
+            contentView.setVisibility(View.VISIBLE);
+            return;
+        }
+        contentView.setVisibility(View.INVISIBLE);
+        if (memoLockDialog != null) {
+            return;
+        }
+        Context context = getParentActivity();
+        android.app.Dialog dialog = new android.app.Dialog(context, android.R.style.Theme_Black_NoTitleBar);
+        android.widget.LinearLayout layout = new android.widget.LinearLayout(context);
+        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+        layout.setGravity(Gravity.CENTER);
+        layout.setPadding(AndroidUtilities.dp(32), 0, AndroidUtilities.dp(32), 0);
+        TextView title = new TextView(context);
+        title.setText("Chat qulflangan. PIN kodni kiriting");
+        title.setTextColor(0xffffffff);
+        title.setGravity(Gravity.CENTER);
+        layout.addView(title);
+        android.widget.EditText input = new android.widget.EditText(context);
+        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        input.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
+        input.setTextColor(0xffffffff);
+        input.setGravity(Gravity.CENTER);
+        layout.addView(input, new android.widget.LinearLayout.LayoutParams(-1, -2));
+        android.widget.Button open = new android.widget.Button(context);
+        open.setText("Ochish");
+        open.setOnClickListener(v -> {
+            if (org.telegram.messenger.MemoHidden.checkPin(input.getText().toString())) {
+                memoUnlockedGeneration = org.telegram.messenger.MemoFeatures.lockGeneration;
+                memoDismissLock();
+                contentView.setVisibility(View.VISIBLE);
+            } else {
+                input.setText("");
+                title.setText(org.telegram.messenger.MemoHidden.lockedFor() > 0 ? "30 soniyadan keyin urinib ko'ring" : "PIN noto'g'ri");
+            }
+        });
+        layout.addView(open, new android.widget.LinearLayout.LayoutParams(-1, -2));
+        dialog.setContentView(layout);
+        dialog.setCancelable(true);
+        dialog.setOnCancelListener(d -> {
+            memoLockDialog = null;
+            finishFragment();
+        });
+        memoLockDialog = dialog;
+        dialog.show();
+    }
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.messagesRead,
@@ -3808,6 +3919,19 @@ public class ChatActivity extends BaseFragment implements
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(final int id) {
+                if (id == memo_lock) {
+                    MemoHiddenActivity.withPin(ChatActivity.this, () -> {
+                        boolean lock = !org.telegram.messenger.MemoFeatures.isLocked(currentAccount, getDialogId());
+                        org.telegram.messenger.MemoFeatures.setLocked(currentAccount, getDialogId(), lock);
+                        memoUnlockedGeneration = org.telegram.messenger.MemoFeatures.lockGeneration;
+                        android.widget.Toast.makeText(getParentActivity(), lock ? "Chat qulflandi" : "Qulf olib tashlandi", android.widget.Toast.LENGTH_SHORT).show();
+                    });
+                    return;
+                } else if (id == memo_show_hidden) {
+                    org.telegram.ui.Cells.ChatMessageCell.memoShowHidden = !org.telegram.ui.Cells.ChatMessageCell.memoShowHidden;
+                    memoRefreshRows();
+                    return;
+                }
                 // the chat's menu is also opened from the sidebar: what it does is in the chat
                 if (id != chat_menu_options && id != chat_menu_topics_panel && id != -1 && topicsPanel != null && topicsPanel.isOpen()) {
                     topicsPanel.close();
@@ -4496,6 +4620,8 @@ public class ChatActivity extends BaseFragment implements
                 RLottieDrawable drawable = new RLottieDrawable(R.raw.boosts, dp(24), dp(24));
                 headerItem.lazilyAddSubItem(boost_group, drawable, LocaleController.getString(ChatObject.isChannelAndNotMegaGroup(currentChat) ? R.string.BoostingBoostChannelMenu : R.string.BoostingBoostGroupMenu));
             }
+            headerItem.lazilyAddSubItem(memo_lock, R.drawable.msg_secret, "Chat qulfi (yoqish/o'chirish)");
+            headerItem.lazilyAddSubItem(memo_show_hidden, R.drawable.msg_message, "Yashirilgan xabarlar");
             translateItem = headerItem.lazilyAddSubItem(translate, R.drawable.msg_translate, LocaleController.getString(R.string.TranslateMessage));
             updateTranslateItemVisibility();
             if (currentChat != null && !currentChat.creator && !ChatObject.hasAdminRights(currentChat)) {
@@ -4630,6 +4756,10 @@ public class ChatActivity extends BaseFragment implements
         }
         removingFromParent = false;
         fragmentView = contentView = new ChatActivityFragmentView(context, parentLayout);
+        org.telegram.ui.Cells.ChatMessageCell.memoShowHidden = false;
+        if (memoNeedsUnlock()) {
+            contentView.setVisibility(View.INVISIBLE);
+        }
 
         viewPositionWatcher = new ViewPositionWatcher(contentView);
 
@@ -31342,6 +31472,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        memoCheckLock();
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -31573,6 +31704,7 @@ public class ChatActivity extends BaseFragment implements
         if (channelMembershipMenu != null) channelMembershipMenu.dismissImmediately();
         org.telegram.messenger.FeedReports.pendingLink.left(); // a link cancelled here sends nothing later
         super.onPause();
+        memoDismissLock();
         scrolling = false;
         if (scrimPopupWindow != null) {
             scrimPopupWindow.setPauseNotifications(false);
@@ -32655,6 +32787,19 @@ public class ChatActivity extends BaseFragment implements
                 items.add(LocaleController.getString(R.string.EditOfferTime));
                 options.add(OPTION_SUGGESTION_EDIT_TIME);
                 icons.add(R.drawable.msg_calendar2);
+            }
+
+            if (selectedObject != null && selectedObject.getId() > 0 && !options.isEmpty()) {
+                boolean memoHidden = org.telegram.messenger.MemoFeatures.isMessageHidden(currentAccount, selectedObject.getDialogId(), selectedObject.getId());
+                items.add(memoHidden ? "Xabarni ko'rsatish" : "Xabarni yashirish");
+                options.add(OPTION_MEMO_HIDE);
+                icons.add(R.drawable.msg_secret);
+                CharSequence memoCaption = getMessageCaption(selectedObject, selectedObjectGroup);
+                if (memoCaption != null || selectedObject.type == MessageObject.TYPE_TEXT && !TextUtils.isEmpty(selectedObject.messageOwner.message)) {
+                    items.add("MemoGram tarjima");
+                    options.add(OPTION_MEMO_TRANSLATE);
+                    icons.add(R.drawable.msg_translate);
+                }
             }
 
             if (options.isEmpty() && optionsView == null) {
@@ -34993,6 +35138,24 @@ public class ChatActivity extends BaseFragment implements
         }
         boolean preserveDim = false;
         switch (option) {
+            case OPTION_MEMO_HIDE: {
+                ArrayList<MessageObject> targets = new ArrayList<>();
+                if (selectedObjectGroup != null) {
+                    targets.addAll(selectedObjectGroup.messages);
+                } else {
+                    targets.add(selectedObject);
+                }
+                boolean hide = !org.telegram.messenger.MemoFeatures.isMessageHidden(currentAccount, selectedObject.getDialogId(), selectedObject.getId());
+                for (MessageObject target : targets) {
+                    org.telegram.messenger.MemoFeatures.setMessageHidden(currentAccount, target.getDialogId(), target.getId(), hide);
+                }
+                memoRefreshRows();
+                break;
+            }
+            case OPTION_MEMO_TRANSLATE: {
+                memoTranslate(selectedObject, selectedObjectGroup);
+                break;
+            }
             case OPTION_RETRY: {
                 final MessageObject object = selectedObject;
                 final MessageObject.GroupedMessages group = selectedObjectGroup;

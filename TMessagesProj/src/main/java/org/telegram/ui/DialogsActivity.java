@@ -13664,6 +13664,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         io.add(R.drawable.msg_contacts, getString(R.string.Contacts), () -> {
             presentFragment(new ContactsActivity(null));
         });
+        io.add(R.drawable.msg_customize, "MemoGram sozlamalari", () -> presentFragment(new MemoSettingsActivity()));
         io.add(R.drawable.msg_secret, "Yashirin joy", () -> MemoHiddenActivity.withPin(this, () -> presentFragment(new MemoHiddenActivity())));
         io.add(R.drawable.msg_calls, getString(R.string.Calls), () -> {
             presentFragment(new CallLogActivity());
