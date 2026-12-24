@@ -1343,7 +1343,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         CharSequence printingString = null;
         CharSequence buttonString = null;
         if (!isForumCell() && (isDialogCell || isTopic)) {
-            printingString = MessagesController.getInstance(currentAccount).getPrintingString(currentDialogId, getTopicId(), true);
+            printingString = org.telegram.messenger.MemoFeatures.isLocked(currentAccount, currentDialogId) ? null
+                    : MessagesController.getInstance(currentAccount).getPrintingString(currentDialogId, getTopicId(), true);
         }
         currentMessagePaint = Theme.dialogs_messagePaint[paintIndex];
         boolean checkMessage = true;
@@ -2724,6 +2725,15 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 buttonLeft += dp(32);
                 messageNameLeft += dp(32);
             }
+        }
+
+        // Hologram: a locked chat never shows its last message or draft in lists
+        if (org.telegram.messenger.MemoFeatures.isLocked(currentAccount, currentDialogId)) {
+            messageString = "\uD83D\uDD12 Qulflangan chat";
+            messageNameString = null;
+            buttonString = null;
+            thumbsCount = 0;
+            checkMessage = true;
         }
 
         if (checkMessage) {

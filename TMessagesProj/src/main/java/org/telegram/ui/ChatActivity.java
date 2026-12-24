@@ -1377,34 +1377,76 @@ public class ChatActivity extends BaseFragment implements
         }
         Context context = getParentActivity();
         android.app.Dialog dialog = new android.app.Dialog(context, android.R.style.Theme_Black_NoTitleBar);
+        // Same look as the passcode screen of the hidden folder.
         android.widget.LinearLayout layout = new android.widget.LinearLayout(context);
         layout.setOrientation(android.widget.LinearLayout.VERTICAL);
-        layout.setGravity(Gravity.CENTER);
-        layout.setPadding(AndroidUtilities.dp(32), 0, AndroidUtilities.dp(32), 0);
+        layout.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
+
+        android.widget.LinearLayout header = new android.widget.LinearLayout(context);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+        android.widget.ImageView back = new android.widget.ImageView(context);
+        back.setImageResource(R.drawable.ic_ab_back);
+        back.setColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        back.setScaleType(android.widget.ImageView.ScaleType.CENTER);
+        back.setOnClickListener(v -> dialog.cancel());
+        header.addView(back, LayoutHelper.createLinear(56, 56));
+        TextView heading = new TextView(context);
+        heading.setText("Qulflangan chat");
+        heading.setTextSize(20);
+        heading.setTypeface(AndroidUtilities.bold());
+        heading.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        header.addView(heading, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f, Gravity.CENTER_VERTICAL, 16, 0, 0, 0));
+        android.widget.ImageView done = new android.widget.ImageView(context);
+        done.setImageResource(R.drawable.ic_ab_done);
+        done.setColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        done.setScaleType(android.widget.ImageView.ScaleType.CENTER);
+        header.addView(done, LayoutHelper.createLinear(56, 56));
+        layout.addView(header, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 56));
+
+        android.widget.LinearLayout card = new android.widget.LinearLayout(context);
+        card.setOrientation(android.widget.LinearLayout.VERTICAL);
+        card.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(16), Theme.getColor(Theme.key_windowBackgroundWhite)));
+        card.setPadding(AndroidUtilities.dp(24), AndroidUtilities.dp(24), AndroidUtilities.dp(24), AndroidUtilities.dp(24));
         TextView title = new TextView(context);
-        title.setText("Chat qulflangan. PIN kodni kiriting");
-        title.setTextColor(0xffffffff);
+        title.setText("Joriy kirish kodini kiriting");
+        title.setTextSize(16);
+        title.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
         title.setGravity(Gravity.CENTER);
-        layout.addView(title);
+        card.addView(title, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         android.widget.EditText input = new android.widget.EditText(context);
         input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         input.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
-        input.setTextColor(0xffffffff);
+        input.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        input.setTextSize(22);
         input.setGravity(Gravity.CENTER);
-        layout.addView(input, new android.widget.LinearLayout.LayoutParams(-1, -2));
-        android.widget.Button open = new android.widget.Button(context);
-        open.setText("Ochish");
-        open.setOnClickListener(v -> {
+        input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        card.addView(input, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 16, 0, 0));
+        layout.addView(card, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 12, 12, 12, 0));
+
+        Runnable submit = () -> {
             if (org.telegram.messenger.MemoHidden.checkPin(input.getText().toString())) {
                 memoUnlockedGeneration = org.telegram.messenger.MemoFeatures.lockGeneration;
+                AndroidUtilities.hideKeyboard(input);
                 memoDismissLock();
                 contentView.setVisibility(View.VISIBLE);
             } else {
                 input.setText("");
-                title.setText(org.telegram.messenger.MemoHidden.lockedFor() > 0 ? "30 soniyadan keyin urinib ko'ring" : "PIN noto'g'ri");
+                title.setText(org.telegram.messenger.MemoHidden.lockedFor() > 0 ? "30 soniyadan keyin urinib ko'ring" : "Kod noto'g'ri, qayta kiriting");
             }
+        };
+        done.setOnClickListener(v -> submit.run());
+        input.setOnEditorActionListener((v, actionId, event) -> {
+            submit.run();
+            return true;
         });
-        layout.addView(open, new android.widget.LinearLayout.LayoutParams(-1, -2));
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        }
+        dialog.setOnShowListener(d -> {
+            input.requestFocus();
+            AndroidUtilities.showKeyboard(input);
+        });
         dialog.setContentView(layout);
         dialog.setCancelable(true);
         dialog.setOnCancelListener(d -> {
@@ -3925,6 +3967,7 @@ public class ChatActivity extends BaseFragment implements
                         boolean lock = !org.telegram.messenger.MemoFeatures.isLocked(currentAccount, getDialogId());
                         org.telegram.messenger.MemoFeatures.setLocked(currentAccount, getDialogId(), lock);
                         memoUnlockedGeneration = org.telegram.messenger.MemoFeatures.lockGeneration;
+                        getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
                         android.widget.Toast.makeText(getParentActivity(), lock ? "Chat qulflandi" : "Qulf olib tashlandi", android.widget.Toast.LENGTH_SHORT).show();
                     });
                     return;
