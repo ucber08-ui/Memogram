@@ -1,4 +1,4 @@
-name: MemoGram Android Build
+name: Hologram Android Build
 
 on:
   workflow_dispatch:
@@ -45,6 +45,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: MemoGram-APK
+          name: Hologram-APK
           path: TMessagesProj_App/build/outputs/apk/**/*.apk
           if-no-files-found: error

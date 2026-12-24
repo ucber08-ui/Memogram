@@ -64,7 +64,7 @@ public class LauncherIconController {
 
         private ComponentName componentName;
 
-        /** Names added by MemoGram are not in the language packs, so they come from Android resources. */
+        /** Names added by Hologram are not in the language packs, so they come from Android resources. */
         public String getTitle() {
             return this == DEFAULT ? org.telegram.messenger.LocaleController.getString(title)
                     : ApplicationLoader.applicationContext.getString(title);

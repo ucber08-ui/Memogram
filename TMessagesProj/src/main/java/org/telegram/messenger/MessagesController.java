@@ -583,10 +583,10 @@ public class MessagesController extends BaseController implements NotificationCe
         return !config.starsLocked.get();
     }
     public boolean premiumFeaturesBlocked() {
-        return config.premiumLocked.get() && !getUserConfig().isPremium();
+        return !getUserConfig().isPremium(); // Hologram: no Premium/Business promotion
     }
     public boolean premiumPurchaseBlocked() {
-        return config.premiumLocked.get();
+        return true;
     }
 
 
@@ -19348,7 +19348,7 @@ public class MessagesController extends BaseController implements NotificationCe
         LongSparseIntArray markAsReadMessagesOutboxFinal = markAsReadMessagesOutbox;
         LongSparseArray<ArrayList<Integer>> markContentAsReadMessagesFinal = markContentAsReadMessages;
         SparseIntArray markAsReadEncryptedFinal = markAsReadEncrypted;
-        // MemoGram: messages that can be kept stay in the chat with a "deleted" mark
+        // Hologram: messages that can be kept stay in the chat with a "deleted" mark
         if (deletedMessages != null) {
             for (int a = deletedMessages.size() - 1; a >= 0; a--) {
                 ArrayList<TLRPC.Message> kept = MemoAntiDelete.keep(currentAccount, deletedMessages.keyAt(a), deletedMessages.valueAt(a));

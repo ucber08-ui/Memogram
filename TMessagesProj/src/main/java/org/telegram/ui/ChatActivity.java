@@ -32802,7 +32802,7 @@ public class ChatActivity extends BaseFragment implements
                 }
                 CharSequence memoCaption = getMessageCaption(selectedObject, selectedObjectGroup);
                 if (memoCaption != null || selectedObject.type == MessageObject.TYPE_TEXT && !TextUtils.isEmpty(selectedObject.messageOwner.message)) {
-                    items.add("MemoGram tarjima");
+                    items.add("Hologram tarjima");
                     options.add(OPTION_MEMO_TRANSLATE);
                     icons.add(R.drawable.msg_translate);
                 }

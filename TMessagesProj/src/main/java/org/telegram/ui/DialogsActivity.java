@@ -3365,7 +3365,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
 
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
-            // MemoGram: one tap ghost mode; a long press on it or on the title opens hidden chats
+            // Hologram: one tap ghost mode; a long press on it or on the title opens hidden chats
             org.telegram.ui.ActionBar.ActionBarMenuItem ghostItem = menu.addItem(7001,
                     org.telegram.messenger.MemoFeatures.isGhost() ? R.drawable.memo_ghost_on : R.drawable.memo_ghost);
             ghostItem.setContentDescription("Ghost Mode");
@@ -3386,7 +3386,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 getContactsController().loadGlobalPrivacySetting();
                 showItemOptions();
             });
-            // MemoGram: the hidden space has no menu entry, it opens with a long press
+            // Hologram: the hidden space has no menu entry, it opens with a long press
             optionsItem.setOnLongClickListener(v -> {
                 memoOpenHidden();
                 return true;
@@ -13692,7 +13692,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         io.add(R.drawable.msg_contacts, getString(R.string.Contacts), () -> {
             presentFragment(new ContactsActivity(null));
         });
-        io.add(R.drawable.msg_customize, "MemoGram sozlamalari", () -> presentFragment(new MemoSettingsActivity()));
+        io.add(R.drawable.msg_customize, "Hologram sozlamalari", () -> presentFragment(new MemoSettingsActivity()));
         io.add(R.drawable.msg_calls, getString(R.string.Calls), () -> {
             presentFragment(new CallLogActivity());
         });

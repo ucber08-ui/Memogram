@@ -1088,7 +1088,7 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     public void processNewMessages(ArrayList<MessageObject> messageObjects, boolean isLast, boolean isFcm, CountDownLatch countDownLatch) {
-        // MemoGram: no notifications for hidden chats
+        // Hologram: no notifications for hidden chats
         ArrayList<MessageObject> visible = messageObjects;
         if (messageObjects != null) {
             visible = new ArrayList<>(messageObjects.size());

@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Local MemoGram settings: ghost mode, anti-delete, chat lock, hidden messages. */
+/** Local Hologram settings: ghost mode, anti-delete, chat lock, hidden messages. */
 public class MemoFeatures {
 
     public static final String ANTI_DELETE = "anti_delete";

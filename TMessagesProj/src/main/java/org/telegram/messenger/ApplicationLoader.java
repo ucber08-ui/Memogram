@@ -395,11 +395,16 @@ public class ApplicationLoader extends Application {
         if (preferences.contains("pushService")) {
             enabled = preferences.getBoolean("pushService", true);
         } else {
-            enabled = MessagesController.getMainSettings(UserConfig.selectedAccount).getBoolean("keepAliveService", false);
+            enabled = true;
         }
         if (enabled) {
             try {
-                applicationContext.startService(new Intent(applicationContext, NotificationsService.class));
+                Intent service = new Intent(applicationContext, NotificationsService.class);
+                if (Build.VERSION.SDK_INT >= 26) {
+                    applicationContext.startForegroundService(service);
+                } else {
+                    applicationContext.startService(service);
+                }
             } catch (Throwable ignore) {
 
             }

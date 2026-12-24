@@ -21,7 +21,7 @@ public class MemoSettingsActivity extends BaseFragment {
     @Override
     public View createView(Context context) {
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
-        actionBar.setTitle("MemoGram sozlamalari");
+        actionBar.setTitle("Hologram sozlamalari");
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
@@ -37,19 +37,19 @@ public class MemoSettingsActivity extends BaseFragment {
         list.addView(new org.telegram.ui.Cells.AppIconsSelectorCell(context, this, currentAccount),
                 LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
-        addHeader(context, list, "1. Tarjimon");
-        addInfo(context, list, "Xabarni tarjima qilish", "Xabarni bosing va \"MemoGram tarjima\"ni tanlang. Matn MyMemory xizmatiga yuboriladi.");
+        addHeader(context, list, "Tarjimon");
+        addInfo(context, list, "Xabarni tarjima qilish", "Xabarni bosing va \"Hologram tarjima\"ni tanlang. Matn MyMemory xizmatiga yuboriladi.");
         addRow(context, list, "Telegram tarjima sozlamalari", () -> presentFragment(new LanguageSelectActivity()));
 
-        addHeader(context, list, "2. Ghost Mode");
+        addHeader(context, list, "Ghost Mode");
         addSwitch(context, list, MemoFeatures.GHOST_READ, "\"O'qildi\" belgisini yubormaslik");
         addSwitch(context, list, MemoFeatures.GHOST_TYPING, "\"Yozmoqda\"ni yubormaslik");
         addSwitch(context, list, MemoFeatures.GHOST_ONLINE, "\"Onlayn\" holatini yubormaslik");
 
-        addHeader(context, list, "3-5. Xabarlar");
-        addInfo(context, list, "3. Xabarni yashirish", "Xabarni bosing va \"Xabarni yashirish\"ni tanlang. Ko'rish: chat menyusi, \"Yashirilgan xabarlar\".");
-        addInfo(context, list, "4. Rejalashtirilgan xabar", "Matn yozib, yuborish tugmasini bosib turing.");
-        addSwitch(context, list, MemoFeatures.ANTI_DELETE, "5. Anti-Delete va tahrir tarixi");
+        addHeader(context, list, "Xabarlar");
+        addInfo(context, list, "Xabarni yashirish", "Xabarni bosing va \"Xabarni yashirish\"ni tanlang. Ko'rish: chat menyusi, \"Yashirilgan xabarlar\".");
+        addInfo(context, list, "Rejalashtirilgan xabar", "Matn yozib, yuborish tugmasini bosib turing.");
+        addSwitch(context, list, MemoFeatures.ANTI_DELETE, "Anti-Delete va tahrir tarixi");
         addRow(context, list, "O'chirilgan xabarlar", () -> {
             if (org.telegram.messenger.MemoHidden.hasPin()) {
                 MemoHiddenActivity.withPin(this, () -> presentFragment(new MemoDeletedActivity()));
@@ -58,22 +58,22 @@ public class MemoSettingsActivity extends BaseFragment {
             }
         });
 
-        addHeader(context, list, "6-8. Guruh, kanal, rasm");
-        addRow(context, list, "6. Yangi guruh", () -> presentFragment(new GroupCreateActivity(new android.os.Bundle())));
-        addRow(context, list, "7. Yangi kanal", () -> {
-            android.os.Bundle args = new android.os.Bundle();
-            args.putInt("step", 0);
-            presentFragment(new ChannelCreateActivity(args));
+        addHeader(context, list, "Maxfiylik");
+        addInfo(context, list, "Chat qulfi", "Chatni oching, menyudan \"Chat qulfi\"ni tanlang.");
+        addRow(context, list, "Yashirin joy", () -> MemoHiddenActivity.withPin(this, () -> presentFragment(new MemoHiddenActivity())));
+
+        addHeader(context, list, "Ko'rinish");
+        addRow(context, list, "Chat mavzulari", () -> presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC)));
+        addRow(context, list, "Fon rasmlari", () -> presentFragment(new WallpapersListActivity(WallpapersListActivity.TYPE_ALL)));
+
+        addHeader(context, list, "Bildirishnomalar");
+        addRow(context, list, "Batareya cheklovini o'chirish", () -> {
+            try {
+                getParentActivity().startActivity(new android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            } catch (Exception e) {
+                org.telegram.messenger.FileLog.e(e);
+            }
         });
-        addInfo(context, list, "8. Bir martalik rasm", "Shaxsiy chatda rasm tanlang va \"1\" belgisini bosing.");
-
-        addHeader(context, list, "9-10. Maxfiylik");
-        addInfo(context, list, "9. Chat qulfi", "Chatni oching, menyudan \"Chat qulfi\"ni tanlang.");
-        addRow(context, list, "10. Yashirin joy", () -> MemoHiddenActivity.withPin(this, () -> presentFragment(new MemoHiddenActivity())));
-
-        addHeader(context, list, "11-12. Ko'rinish");
-        addRow(context, list, "11. Chat mavzulari", () -> presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC)));
-        addRow(context, list, "12. Fon rasmlari", () -> presentFragment(new WallpapersListActivity(WallpapersListActivity.TYPE_ALL)));
 
         TextView info = new TextView(context);
         info.setText("Ghost Mode Telegram API qoidalariga zid, akkaunt cheklanishi mumkin. Anti-Delete faqat shu telefonga yetib kelgan xabarlarni saqlaydi. Yo'qoladigan va himoyalangan xabarlar saqlanmaydi.");
