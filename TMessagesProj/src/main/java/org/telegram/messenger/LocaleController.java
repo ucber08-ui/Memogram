@@ -4790,7 +4790,7 @@ public class LocaleController {
 
     /** Shows the app name as Hologram. Texts that are about Telegram's own services stay as they are. */
     private static String memoBrand(String value) {
-        if (value == null || !value.contains("Telegram") && !value.contains("Телеграм")
+        if (value == null || !value.contains("Telegram") && !value.contains("Телеграм") || value.startsWith("http")
                 || value.contains("official") || value.contains("Terms of Service") || value.contains("Privacy Policy")) {
             return value;
         }
@@ -4804,7 +4804,9 @@ public class LocaleController {
                 key = ApplicationLoader.applicationContext.getResources().getResourceEntryName(stringRes);
             } catch (Exception ignored) {}
         }
-        return key != null && key.startsWith("Sent");
+        // the Stars, FAQ and features entries of the settings are about Telegram's own services
+        return key != null && (key.startsWith("Sent") || key.equals("TelegramStars")
+                || key.equals("TelegramFAQ") || key.equals("TelegramFeatures"));
     }
 
     @Nullable

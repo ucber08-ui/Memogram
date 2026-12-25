@@ -16,13 +16,22 @@ import org.telegram.messenger.R;
 
 import java.util.Random;
 
-/** Seasonal decoration on top of the bottom menu and a few small things falling from the top of the screen. */
+/** Seasonal decoration on top of the bottom menu or the message input, and a few small things falling from the top of the screen. */
 public class MemoSeasonView extends View {
 
     private static final int COUNT = 10;
 
-    private final View tabsWrapper;
-    private final View tabs;
+    /** The rounded panel to decorate. */
+    public interface Anchor {
+        /** Puts the panel bounds, in the coordinates of this view, into out; returns its opacity. */
+        float bounds(View view, RectF out);
+    }
+
+    private final Anchor anchor;
+    /** How much the decoration is squeezed vertically, and how far it is lifted. */
+    private final float heightScale;
+    private final float lift;
+    private final RectF pill = new RectF();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final RectF rect = new RectF();
     private final Random random = new Random();
@@ -40,10 +49,11 @@ public class MemoSeasonView extends View {
     private boolean placed;
     private long lastTime;
 
-    public MemoSeasonView(Context context, View tabsWrapper, View tabs) {
+    public MemoSeasonView(Context context, Anchor anchor, float heightScale, float lift) {
         super(context);
-        this.tabsWrapper = tabsWrapper;
-        this.tabs = tabs;
+        this.anchor = anchor;
+        this.heightScale = heightScale;
+        this.lift = lift;
     }
 
     private Bitmap load(int id) {
@@ -80,20 +90,22 @@ public class MemoSeasonView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        if (getWidth() == 0 || tabs.getWidth() == 0) {
+        if (getWidth() == 0) {
             return;
         }
         checkSeason();
 
-        // the decoration image is drawn for a 561px wide menu, with 12px sides and 45px above it
-        float margin = dp(DialogsActivity.MAIN_TABS_MARGIN);
-        float pillLeft = tabsWrapper.getLeft() + tabs.getLeft() + margin;
-        float pillTop = tabsWrapper.getTop() + tabs.getTop() + margin - getTop();
-        float pillWidth = tabs.getWidth() - margin * 2;
-        float k = pillWidth / 561f;
-        rect.set(pillLeft - 12 * k, pillTop - 45 * k, pillLeft + pillWidth + 12 * k, pillTop + 40 * k);
-        paint.setAlpha(255);
-        canvas.drawBitmap(decoration, null, rect, paint);
+        // the decoration image is drawn for a 561px wide panel, with 12px sides and 45px above it
+        pill.setEmpty();
+        float alpha = anchor.bounds(this, pill);
+        if (alpha > 0 && !pill.isEmpty()) {
+            float k = pill.width() / 561f;
+            float ky = k * heightScale;
+            float top = pill.top - lift;
+            rect.set(pill.left - 12 * k, top - 45 * ky, pill.right + 12 * k, top + 40 * ky);
+            paint.setAlpha((int) (255 * Math.min(1f, alpha)));
+            canvas.drawBitmap(decoration, null, rect, paint);
+        }
 
         long now = SystemClock.elapsedRealtime();
         float dt = Math.min(50, now - lastTime) / 1000f;

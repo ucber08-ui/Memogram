@@ -8435,6 +8435,17 @@ public class ChatActivity extends BaseFragment implements
 
         contentView.addView(roundVideoRecordBackground, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         contentView.addView(chatInputViewsContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        // Hologram: seasonal decoration on the message input and falling particles over the chat
+        final ChatInputViewsContainer memoInput = chatInputViewsContainer;
+        contentView.addView(new MemoSeasonView(context, (view, out) -> {
+            if (memoInput.blurredBackgroundDrawable == null || !memoInput.drawInputBackground || memoInput.getVisibility() != View.VISIBLE) {
+                return 0f;
+            }
+            android.graphics.Rect bounds = memoInput.blurredBackgroundDrawable.getPaddedBounds();
+            out.set(bounds);
+            out.offset(memoInput.getX() - view.getX(), memoInput.getY() - view.getY());
+            return memoInput.getAlpha() * memoInput.blurredBackgroundDrawable.getAlpha() / 255f;
+        }, 0.65f, AndroidUtilities.dp(3)), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         if (chatMode != MODE_EDIT_BUSINESS_LINK) {
             chatActivityEnterView.checkChannelRights();

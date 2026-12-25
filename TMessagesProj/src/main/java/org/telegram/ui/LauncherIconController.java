@@ -69,8 +69,6 @@ public class LauncherIconController {
         PREMIUM("Memo_premium", R.drawable.memo_prev_premium, R.color.memogram_clear, R.string.MemoIcon_premium),
         HOLOGRAM("Memo_hologram", R.drawable.memo_prev_hologram, R.color.memogram_clear, R.string.MemoIcon_hologram),
         WINDOWS("Memo_windows", R.drawable.memo_prev_windows, R.color.memogram_clear, R.string.MemoIcon_windows),
-        HOLOGRAM2("Memo_hologram2", R.drawable.memo_prev_hologram2, R.color.memogram_clear, R.string.MemoIcon_hologram2),
-        WINDOWS2("Memo_windows2", R.drawable.memo_prev_windows2, R.color.memogram_clear, R.string.MemoIcon_windows2),
         TURBO("Memo_turbo", R.drawable.memo_prev_turbo, R.color.memogram_clear, R.string.MemoIcon_turbo),
         TITANIUM("Memo_titanium", R.drawable.memo_prev_titanium, R.color.memogram_clear, R.string.MemoIcon_titanium),
         TECHNOLOGY("Memo_technology", R.drawable.memo_prev_technology, R.color.memogram_clear, R.string.MemoIcon_technology),
