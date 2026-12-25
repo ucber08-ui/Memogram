@@ -12415,7 +12415,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (userInfo != null && userInfo.stars_rating != null && userInfo.stars_rating.stars < 0) {
                         newString2 = getString(R.string.StarRatingLevelNegative).toLowerCase(Locale.ROOT);
                     } else {
-                        newString2 = LocaleController.getString(R.string.Online);
+                        newString2 = org.telegram.messenger.MemoFeatures.get(org.telegram.messenger.MemoFeatures.GHOST_ONLINE)
+                                ? LocaleController.formatUserStatus(currentAccount, user) : LocaleController.getString(R.string.Online);
                     }
                 }
             } else if (user.id == UserObject.VERIFY) {
@@ -12574,7 +12575,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (userInfo != null && userInfo.stars_rating != null && userInfo.stars_rating.stars < 0) {
                         newString2 = getString(R.string.StarRatingLevelNegative).toLowerCase(Locale.ROOT);
                     } else {
-                        newString2 = LocaleController.getString(R.string.Online);
+                        newString2 = org.telegram.messenger.MemoFeatures.get(org.telegram.messenger.MemoFeatures.GHOST_ONLINE)
+                                ? LocaleController.formatUserStatus(currentAccount, user) : LocaleController.getString(R.string.Online);
                     }
                 }
                 photoDescriptionText = LocaleController.getString(R.string.FallbackTooltip);

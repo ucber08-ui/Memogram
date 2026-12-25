@@ -2955,6 +2955,12 @@ public class LocaleController {
     }
 
     public static String formatUserStatus(int currentAccount, TLRPC.User user, boolean[] isOnline, boolean[] madeShorter) {
+        if (user != null && user.id == UserConfig.getInstance(currentAccount).getClientUserId() && MemoFeatures.get(MemoFeatures.GHOST_ONLINE)) {
+            if (isOnline != null) {
+                isOnline[0] = false;
+            }
+            return formatDateOnline(MemoFeatures.ghostSince(), madeShorter);
+        }
         if (user != null && user.status != null && user.status.expires == 0) {
             if (user.status instanceof TLRPC.TL_userStatusRecently) {
                 user.status.expires = user.status.by_me ? -1000 : -100;

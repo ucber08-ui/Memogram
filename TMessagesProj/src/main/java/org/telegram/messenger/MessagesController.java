@@ -8673,12 +8673,9 @@ public class MessagesController extends BaseController implements NotificationCe
                         });
                     }
                 }
-            } else if (MemoFeatures.get(MemoFeatures.GHOST_ONLINE) && System.currentTimeMillis() - memoLastOffline > 15000) {
-                memoLastOffline = System.currentTimeMillis();
-                TL_account.updateStatus req = new TL_account.updateStatus();
-                req.offline = true;
-                getConnectionsManager().sendRequest(req, (response, error) -> {});
-            } else if (statusSettingState != 2 && !offlineSent && Math.abs(System.currentTimeMillis() - getConnectionsManager().getPauseTime()) >= 2000) {
+            } else if (MemoFeatures.get(MemoFeatures.GHOST_ONLINE)) {
+                // Hologram: no periodic status requests, they would move the "last seen" time
+                        } else if (statusSettingState != 2 && !offlineSent && Math.abs(System.currentTimeMillis() - getConnectionsManager().getPauseTime()) >= 2000) {
                 statusSettingState = 2;
                 if (statusRequest != 0) {
                     getConnectionsManager().cancelRequest(statusRequest, true);
@@ -12748,7 +12745,33 @@ public class MessagesController extends BaseController implements NotificationCe
         }
     }
 
-    private long memoLastOffline;
+    /** Hologram: applies the ghost online setting right away. */
+    public void memoApplyOnlineMode(boolean hidden) {
+        Utilities.stageQueue.postRunnable(() -> {
+            if (statusRequest != 0) {
+                getConnectionsManager().cancelRequest(statusRequest, true);
+                statusRequest = 0;
+            }
+            statusSettingState = 0;
+            lastStatusUpdateTime = 0;
+            offlineSent = false;
+            memoSendStatus(hidden);
+            AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_STATUS));
+        });
+    }
+
+    /** Hologram: the server marks us online after sending a message, so go offline again. */
+    public void memoHideAfterSend() {
+        if (MemoFeatures.get(MemoFeatures.GHOST_ONLINE)) {
+            Utilities.stageQueue.postRunnable(() -> memoSendStatus(true), 1000);
+        }
+    }
+
+    private void memoSendStatus(boolean offline) {
+        TL_account.updateStatus req = new TL_account.updateStatus();
+        req.offline = offline;
+        getConnectionsManager().sendRequest(req, (response, error) -> {});
+    }
 
     /** Sends a read receipt on request while ghost mode is on. */
     public void memoSendRead(long dialogId, int maxId) {

@@ -3,6 +3,8 @@ package org.telegram.messenger;
 import android.app.Activity;
 import android.content.SharedPreferences;
 
+import org.telegram.tgnet.ConnectionsManager;
+
 import java.util.HashSet;
 import java.util.Set;
 
@@ -26,7 +28,30 @@ public class MemoFeatures {
     }
 
     public static void set(String key, boolean value) {
+        boolean changed = get(key) != value;
         prefs().edit().putBoolean(key, value).apply();
+        if (changed && GHOST_ONLINE.equals(key)) {
+            prefs().edit().putInt("ghost_since", value ? now() : 0).apply();
+            for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                if (UserConfig.getInstance(a).isClientActivated()) {
+                    MessagesController.getInstance(a).memoApplyOnlineMode(value);
+                }
+            }
+        }
+    }
+
+    /** Server time at which the online status was hidden; shown as our own "last seen". */
+    public static int ghostSince() {
+        int since = prefs().getInt("ghost_since", 0);
+        if (since == 0) {
+            since = now();
+            prefs().edit().putInt("ghost_since", since).apply();
+        }
+        return since;
+    }
+
+    private static int now() {
+        return ConnectionsManager.getInstance(UserConfig.selectedAccount).getCurrentTime();
     }
 
     public static boolean isGhost() {
