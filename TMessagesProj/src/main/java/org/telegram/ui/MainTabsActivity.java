@@ -455,7 +455,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
         // Hologram: seasonal effects over the menu; not clickable, so touches pass through
         memoSeasonView = new MemoSeasonView(context, tabsViewWrapper, tabsView);
-        contentView.addView(memoSeasonView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 200, Gravity.BOTTOM));
+        contentView.addView(memoSeasonView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         updateLayoutWrapper = new UpdateLayoutWrapper(context);
         contentView.addView(updateLayoutWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));

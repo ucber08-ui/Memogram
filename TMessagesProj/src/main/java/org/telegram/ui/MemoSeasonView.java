@@ -16,7 +16,7 @@ import org.telegram.messenger.R;
 
 import java.util.Random;
 
-/** Seasonal decoration on top of the bottom menu and a few small things falling over it. */
+/** Seasonal decoration on top of the bottom menu and a few small things falling from the top of the screen. */
 public class MemoSeasonView extends View {
 
     private static final int COUNT = 10;
@@ -72,7 +72,7 @@ public class MemoSeasonView extends View {
     private void reset(int i, float top) {
         x[i] = random.nextFloat() * getWidth();
         y[i] = top;
-        speed[i] = dp(14 + random.nextInt(16));
+        speed[i] = dp(45 + random.nextInt(35));
         size[i] = dp(10 + random.nextInt(5));
         phase[i] = random.nextFloat() * 6.28f;
         spin[i] = random.nextFloat() * 60 - 30;
@@ -101,7 +101,8 @@ public class MemoSeasonView extends View {
         if (!placed) {
             placed = true;
             for (int i = 0; i < COUNT; i++) {
-                reset(i, random.nextFloat() * getHeight());
+                // all start above the screen, at different distances, so they arrive one by one
+                reset(i, -random.nextFloat() * getHeight() * 0.6f);
             }
         }
         for (int i = 0; i < COUNT; i++) {
@@ -117,7 +118,7 @@ public class MemoSeasonView extends View {
             canvas.save();
             canvas.rotate((float) Math.sin(phase[i] * 0.7f) * spin[i], px, y[i]);
             rect.set(px - w / 2, y[i] - h / 2, px + w / 2, y[i] + h / 2);
-            paint.setAlpha(Math.min(255, (int) (255 * Math.min(1f, y[i] / dp(30) + 0.2f))));
+            paint.setAlpha(255);
             if (y[i] > -h) {
                 canvas.drawBitmap(bitmap, null, rect, paint);
             }
