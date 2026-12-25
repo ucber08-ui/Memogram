@@ -7,6 +7,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MemoFeatures;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
@@ -16,7 +17,13 @@ import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Components.LayoutHelper;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+
 public class MemoSettingsActivity extends BaseFragment {
+
+    private static final int[] THEMES = {R.drawable.memo_theme_1, R.drawable.memo_theme_2, R.drawable.memo_theme_3, R.drawable.memo_theme_4};
 
     @Override
     public View createView(Context context) {
@@ -34,8 +41,20 @@ public class MemoSettingsActivity extends BaseFragment {
         list.setOrientation(LinearLayout.VERTICAL);
 
         addHeader(context, list, "Ilova ikonkasi");
-        list.addView(new org.telegram.ui.Cells.AppIconsSelectorCell(context, this, currentAccount),
-                LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        org.telegram.ui.Cells.AppIconsSelectorCell icons = new org.telegram.ui.Cells.AppIconsSelectorCell(context, this, currentAccount);
+        list.addView(icons, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        TextCheckCell seasonal = new TextCheckCell(context);
+        seasonal.setTextAndCheck("Fasllar tartibidagi ikonlar", LauncherIconController.isSeasonal(), false);
+        seasonal.setBackground(Theme.getSelectorDrawable(false));
+        seasonal.setOnClickListener(v -> {
+            boolean value = !LauncherIconController.isSeasonal();
+            LauncherIconController.setSeasonal(value);
+            seasonal.setChecked(value);
+            icons.updateIconsVisibility();
+        });
+        icons.onManualPick = () -> seasonal.setChecked(false);
+        list.addView(seasonal, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         addHeader(context, list, "Tarjimon");
         addInfo(context, list, "Xabarni tarjima qilish", "Xabarni bosing va \"Hologram tarjima\"ni tanlang. Matn MyMemory xizmatiga yuboriladi.");
@@ -64,10 +83,18 @@ public class MemoSettingsActivity extends BaseFragment {
 
         addHeader(context, list, "Ko'rinish");
         addRow(context, list, "Chat mavzulari", () -> presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC)));
+        addHeader(context, list, "Hologram fonlari");
+        LinearLayout themes = new LinearLayout(context);
+        for (int i = 0; i < THEMES.length; i++) {
+            final int index = i;
+            android.widget.ImageView image = new android.widget.ImageView(context);
+            image.setImageResource(THEMES[i]);
+            image.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            image.setOnClickListener(v -> openTheme(index));
+            themes.addView(image, LayoutHelper.createLinear(0, 150, 1f, 4, 0, 4, 0));
+        }
+        list.addView(themes, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 16, 4, 16, 12));
         addRow(context, list, "Fon rasmlari", () -> presentFragment(new WallpapersListActivity(WallpapersListActivity.TYPE_ALL)));
-
-        addHeader(context, list, "Hologram Premium");
-        addRow(context, list, "Hologram Premium \uD83D\uDC8E", () -> presentFragment(new MemoPremiumActivity()));
 
         TextView info = new TextView(context);
         info.setText("Ghost Mode Telegram API qoidalariga zid, akkaunt cheklanishi mumkin. Anti-Delete faqat shu telefonga yetib kelgan xabarlarni saqlaydi. Yo'qoladigan va himoyalangan xabarlar saqlanmaydi.");
@@ -116,5 +143,26 @@ public class MemoSettingsActivity extends BaseFragment {
             cell.setChecked(value);
         });
         list.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+    }
+
+    private void openTheme(int index) {
+        Context context = getParentActivity();
+        if (context == null) {
+            return;
+        }
+        try {
+            File file = new File(context.getFilesDir(), "memo_theme_" + index + ".jpg");
+            try (InputStream in = context.getResources().openRawResource(THEMES[index]); FileOutputStream out = new FileOutputStream(file)) {
+                byte[] buffer = new byte[16384];
+                int read;
+                while ((read = in.read(buffer)) > 0) {
+                    out.write(buffer, 0, read);
+                }
+            }
+            WallpapersListActivity.FileWallpaper wallpaper = new WallpapersListActivity.FileWallpaper("", file, file);
+            presentFragment(new ThemePreviewActivity(wallpaper, null));
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
     }
 }

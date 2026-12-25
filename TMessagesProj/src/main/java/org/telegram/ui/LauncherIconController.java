@@ -18,6 +18,27 @@ public class LauncherIconController {
         setIcon(LauncherIcon.DEFAULT);
     }
 
+    /** Hologram: the app icon follows the season. */
+    public static boolean isSeasonal() {
+        return ApplicationLoader.applicationContext.getSharedPreferences("memo_features", Context.MODE_PRIVATE).getBoolean("season_icon", false);
+    }
+
+    public static void setSeasonal(boolean value) {
+        ApplicationLoader.applicationContext.getSharedPreferences("memo_features", Context.MODE_PRIVATE).edit().putBoolean("season_icon", value).apply();
+        applySeasonal();
+    }
+
+    public static void applySeasonal() {
+        if (!isSeasonal()) {
+            return;
+        }
+        LauncherIcon[] icons = {LauncherIcon.QISH, LauncherIcon.BAHOR, LauncherIcon.YOZ, LauncherIcon.KUZ};
+        LauncherIcon icon = icons[org.telegram.messenger.MemoSeason.index()];
+        if (!isEnabled(icon)) {
+            setIcon(icon);
+        }
+    }
+
     public static boolean isEnabled(LauncherIcon icon) {
         Context ctx = ApplicationLoader.applicationContext;
         int i = ctx.getPackageManager().getComponentEnabledSetting(icon.getComponentName(ctx));
@@ -45,10 +66,10 @@ public class LauncherIconController {
         QISH("Memo_qish", R.drawable.memo_prev_qish, R.color.memogram_clear, R.string.MemoIcon_qish),
         OKEAN("Memo_okean", R.drawable.memo_prev_okean, R.color.memogram_clear, R.string.MemoIcon_okean),
         VIOLET("Memo_violet", R.drawable.memo_prev_violet, R.color.memogram_clear, R.string.MemoIcon_violet),
-        PREMIUM("Memo_premium", R.drawable.memo_prev_premium, R.color.memogram_clear, R.string.MemoIcon_premium, true),
-        HOLOGRAM("Memo_hologram", R.drawable.memo_prev_hologram, R.color.memogram_clear, R.string.MemoIcon_hologram, true),
+        PREMIUM("Memo_premium", R.drawable.memo_prev_premium, R.color.memogram_clear, R.string.MemoIcon_premium),
+        HOLOGRAM("Memo_hologram", R.drawable.memo_prev_hologram, R.color.memogram_clear, R.string.MemoIcon_hologram),
         WINDOWS("Memo_windows", R.drawable.memo_prev_windows, R.color.memogram_clear, R.string.MemoIcon_windows),
-        HOLOGRAM2("Memo_hologram2", R.drawable.memo_prev_hologram2, R.color.memogram_clear, R.string.MemoIcon_hologram2, true),
+        HOLOGRAM2("Memo_hologram2", R.drawable.memo_prev_hologram2, R.color.memogram_clear, R.string.MemoIcon_hologram2),
         WINDOWS2("Memo_windows2", R.drawable.memo_prev_windows2, R.color.memogram_clear, R.string.MemoIcon_windows2),
         TURBO("Memo_turbo", R.drawable.memo_prev_turbo, R.color.memogram_clear, R.string.MemoIcon_turbo),
         TITANIUM("Memo_titanium", R.drawable.memo_prev_titanium, R.color.memogram_clear, R.string.MemoIcon_titanium),

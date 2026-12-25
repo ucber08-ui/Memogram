@@ -12479,10 +12479,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     nameTextView.setRightDrawable2(null);
                     nameTextViewRightDrawable2ContentDescription = null;
                 }
-                if (user != null && user.self && org.telegram.messenger.MemoPremium.isActive()) {
-                    nameTextView.setRightDrawable(getParentActivity().getResources().getDrawable(R.drawable.memo_badge));
-                    nameTextViewRightDrawableContentDescription = "Hologram Premium";
-                } else if (user != null && !MessagesController.isSupportUser(user) && DialogObject.getEmojiStatusDocumentId(emojiStatus) != 0) {
+                if (user != null && !MessagesController.isSupportUser(user) && DialogObject.getEmojiStatusDocumentId(emojiStatus) != 0) {
                     rightIconIsStatus = true;
                     nameTextView.setRightDrawable(getEmojiStatusDrawable(emojiStatus, true, true));
                     nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);

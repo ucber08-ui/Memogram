@@ -123,7 +123,7 @@ public class UserConfig extends BaseController {
     }
 
     public static int getMaxAccountCount() {
-        return MemoPremium.isActive() ? MAX_ACCOUNT_COUNT : MAX_ACCOUNT_DEFAULT_COUNT;
+        return MAX_ACCOUNT_COUNT;
     }
 
     public int getNewMessageId() {

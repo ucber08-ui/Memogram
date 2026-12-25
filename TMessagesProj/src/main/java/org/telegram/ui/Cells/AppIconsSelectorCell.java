@@ -111,10 +111,6 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
         setOnItemClickListener((view, position) -> {
             IconHolderView holderView = (IconHolderView) view;
             LauncherIconController.LauncherIcon icon = availableIcons.get(position);
-            if (icon.premium && !org.telegram.messenger.MemoPremium.isActive()) {
-                fragment.presentFragment(new org.telegram.ui.MemoPremiumActivity());
-                return;
-            }
 
             if (LauncherIconController.isEnabled(icon)) {
                 return;
@@ -134,6 +130,13 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
             smoothScroller.setTargetPosition(position);
             linearLayoutManager.startSmoothScroll(smoothScroller);
 
+            // picking an icon by hand turns the seasonal icons off
+            if (LauncherIconController.isSeasonal()) {
+                LauncherIconController.setSeasonal(false);
+                if (onManualPick != null) {
+                    onManualPick.run();
+                }
+            }
             LauncherIconController.setIcon(icon);
             holderView.setSelected(true, true);
 
@@ -149,8 +152,10 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
         updateIconsVisibility();
     }
 
+    public Runnable onManualPick;
+
     @SuppressLint("NotifyDataSetChanged")
-    private void updateIconsVisibility() {
+    public void updateIconsVisibility() {
         availableIcons.clear();
         availableIcons.addAll(Arrays.asList(LauncherIconController.LauncherIcon.values()));
         getAdapter().notifyDataSetChanged();
@@ -288,19 +293,8 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
             iconView.setSquare(fullArt);
 
             MarginLayoutParams params = (MarginLayoutParams) titleView.getLayoutParams();
-            if (icon.premium && !org.telegram.messenger.MemoPremium.isActive()) {
-                SpannableString str = new SpannableString("d " + icon.getTitle());
-                ColoredImageSpan span = new ColoredImageSpan(R.drawable.msg_mini_premiumlock);
-                span.setTopOffset(1);
-                span.setSize(AndroidUtilities.dp(13));
-                str.setSpan(span, 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-                params.rightMargin = AndroidUtilities.dp(4);
-                titleView.setText(str);
-            } else {
-                params.rightMargin = 0;
-                titleView.setText(icon.getTitle());
-            }
+            params.rightMargin = 0;
+            titleView.setText(icon.getTitle());
             setSelected(LauncherIconController.isEnabled(icon), false);
         }
     }

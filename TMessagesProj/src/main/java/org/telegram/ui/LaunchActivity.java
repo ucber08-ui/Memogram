@@ -6991,6 +6991,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     protected void onStop() {
         org.telegram.messenger.MemoFeatures.lockGeneration++;
         super.onStop();
+        LauncherIconController.applySeasonal();
         GramWalletStorageAuth.onActivityStopped(this);
         isStarted = false;
         PipCoordinator.getInstance().onActivityStop(this);

@@ -142,13 +142,8 @@ public class LogoutActivity extends BaseFragment {
                         }
                     }
                 }
-                if (!org.telegram.messenger.MemoPremium.isActive()) {
-                    freeAccounts -= (UserConfig.MAX_ACCOUNT_COUNT - UserConfig.MAX_ACCOUNT_DEFAULT_COUNT);
-                }
                 if (freeAccounts > 0 && availableAccount != null) {
                     presentFragment(new LoginActivity(availableAccount));
-                } else if (!org.telegram.messenger.MemoPremium.isActive()) {
-                    presentFragment(new MemoPremiumActivity());
                 }
             } else if (position == passcodeRow) {
                 presentFragment(PasscodeActivity.determineOpenFragment());

@@ -241,6 +241,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
     private int appIconHeaderRow;
     @Keep
     private int appIconSelectorRow;
+    private int appIconSeasonRow = -1;
     private int appIconShadowRow;
 
     private int rowCount;
@@ -716,6 +717,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
 
         appIconHeaderRow = -1;
         appIconSelectorRow = -1;
+        appIconSeasonRow = -1;
         appIconShadowRow = -1;
         lastShadowRow = -1;
 
@@ -781,6 +783,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
 
             appIconHeaderRow = rowCount++;
             appIconSelectorRow = rowCount++;
+            appIconSeasonRow = rowCount++;
             appIconShadowRow = rowCount++;
 
             swipeGestureHeaderRow = rowCount++;
@@ -1216,7 +1219,14 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         ((DefaultItemAnimator) listView.getItemAnimator()).setDelayAnimations(false);
         frameLayout.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         listView.setOnItemClickListener((view, position, x, y) -> {
-            if (position == enableAnimationsRow) {
+            if (position == appIconSeasonRow) {
+                boolean seasonal = !LauncherIconController.isSeasonal();
+                LauncherIconController.setSeasonal(seasonal);
+                if (view instanceof TextCheckCell) {
+                    ((TextCheckCell) view).setChecked(seasonal);
+                }
+                listAdapter.notifyItemChanged(appIconSelectorRow);
+            } else if (position == enableAnimationsRow) {
                 SharedPreferences preferences = MessagesController.getGlobalMainSettings();
                 boolean animations = preferences.getBoolean("view_animations", true);
                 SharedPreferences.Editor editor = preferences.edit();
@@ -2563,7 +2573,9 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                     view = new RadioButtonCell(mContext);
                     break;
                 case TYPE_APP_ICON:
-                    view = new AppIconsSelectorCell(mContext, ThemeActivity.this, currentAccount);
+                    AppIconsSelectorCell iconsCell = new AppIconsSelectorCell(mContext, ThemeActivity.this, currentAccount);
+                    iconsCell.onManualPick = () -> listAdapter.notifyItemChanged(appIconSeasonRow);
+                    view = iconsCell;
                     break;
                 case TYPE_CHOOSE_COLOR:
                     view = new PeerColorActivity.ChangeNameColorCell(currentAccount, 0, mContext, getResourceProvider());
@@ -2701,7 +2713,9 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                 }
                 case TYPE_TEXT_CHECK: {
                     TextCheckCell textCheckCell = (TextCheckCell) holder.itemView;
-                    if (position == scheduleLocationRow) {
+                    if (position == appIconSeasonRow) {
+                        textCheckCell.setTextAndCheck("Fasllar tartibidagi ikonlar", LauncherIconController.isSeasonal(), false);
+                    } else if (position == scheduleLocationRow) {
                         textCheckCell.setTextAndCheck(getString("AutoNightLocation", R.string.AutoNightLocation), Theme.autoNightScheduleByLocation, true);
                     } else if (position == enableAnimationsRow) {
                         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
@@ -2864,7 +2878,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                 return TYPE_BRIGHTNESS;
             } else if (position == scheduleLocationRow || position == sendByEnterRow ||
                     position == raiseToSpeakRow || position == raiseToListenRow || position == pauseOnRecordRow ||
-                    position == directShareRow || position == pauseOnMediaRow || position == nextMediaTapRow || position == sensitiveContentRow) {
+                    position == directShareRow || position == pauseOnMediaRow || position == nextMediaTapRow || position == sensitiveContentRow || position == appIconSeasonRow) {
                 return TYPE_TEXT_CHECK;
             } else if (position == textSizeRow) {
                 return TYPE_TEXT_SIZE;

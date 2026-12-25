@@ -829,7 +829,6 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader("Hologram"));
-        items.add(SettingCell.Factory.of(903, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_premium, "Hologram Premium \uD83D\uDC8E"));
         items.add(SettingCell.Factory.of(901, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_features, "Hologram sozlamalari"));
         items.add(SettingCell.Factory.of(902, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_chat, "Ilova ikonkalari"));
         items.add(UItem.asShadow(null));
@@ -907,9 +906,6 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             return;
         }
         switch (item.id) {
-            case 903:
-                presentSettingFragment(new MemoPremiumActivity());
-                break;
             case 901:
             case 902:
                 presentSettingFragment(new MemoSettingsActivity());
@@ -1206,9 +1202,6 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             }
             textView.setLeftDrawable(!botDrawable.isEmpty() ? botDrawable : null);
             textView.setRightDrawable(!emojiStatusDrawable.isEmpty() ? emojiStatusDrawable : null);
-            if (user != null && user.self && org.telegram.messenger.MemoPremium.isActive()) {
-                textView.setRightDrawable(getContext().getResources().getDrawable(R.drawable.memo_badge));
-            }
 
             int counter = MessagesStorage.getInstance(account).getMainUnreadCount();
             counterView.setVisibility(counter > 0 ? View.VISIBLE : View.GONE);

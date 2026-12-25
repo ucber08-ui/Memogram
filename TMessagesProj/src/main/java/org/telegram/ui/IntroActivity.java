@@ -115,7 +115,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
     private boolean startPressed = false;
     private Drawable logoDrawable;
     private android.widget.ImageView introImage;
-    private static final int[] INTRO_IMAGES = {R.drawable.memo_intro_1, R.drawable.memo_intro_2, R.drawable.memo_intro_3, R.drawable.memo_intro_4, R.drawable.memo_intro_5, R.drawable.memo_premium_logo};
+    private static final int[] INTRO_IMAGES = {R.drawable.memo_intro_1, R.drawable.memo_intro_2, R.drawable.memo_intro_3, R.drawable.memo_intro_4, R.drawable.memo_intro_5};
     private CharSequence[] titles;
     private String[] messages;
     private int currentViewPagerPage;
@@ -140,16 +140,14 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 "Ghost Mode \uD83D\uDC7B",
                 "Anti-Delete \uD83D\uDEE1\uFE0F",
                 "Smart Tools \uD83C\uDF10",
-                "Personalization \uD83C\uDFA8",
-                "Hologram Premium \uD83D\uDC8E"
+                "Personalization \uD83C\uDFA8"
         };
         messages = new String[]{
                 "Messaging, Reimagined \u2728\nExperience messaging with powerful features designed around you.",
                 "Your Privacy. Your Rules.\nStay invisible, hide your online status and control your digital presence.",
                 "Deleted? Not for You.\nKeep messages even after they're deleted by others.",
-                "More Power in Every Chat.\nTranslate messages, convert voice to text and save important messages.",
-                "Make Every Detail Yours.\nTransform your chats with exclusive themes, backgrounds and icons.",
-                "Unlock the Full Experience.\nEnjoy exclusive benefits with Hologram Premium."
+                "More Power in Every Chat.\nTranslate messages and save important messages.",
+                "Make Every Detail Yours.\nTransform your chats with exclusive themes, backgrounds and icons."
         };
         return true;
     }
@@ -393,7 +391,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             destroyed = true;
         });
 
-        bottomPages = new BottomPagesView(context, viewPager, 6);
+        bottomPages = new BottomPagesView(context, viewPager, 5);
         frameContainerView.addView(bottomPages, LayoutHelper.createFrame(66, 5, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, ICON_HEIGHT_DP + 200, 0, 0));
 
         switchLanguageTextView = new TextView(context);
