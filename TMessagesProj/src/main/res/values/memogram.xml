@@ -20,4 +20,5 @@
     <string name="MemoIcon_titanium">Titanium</string>
     <string name="MemoIcon_technology">Technology</string>
     <string name="MemoIcon_code">Code</string>
+    <string name="MemoIcon_premium">Premium</string>
 </resources>

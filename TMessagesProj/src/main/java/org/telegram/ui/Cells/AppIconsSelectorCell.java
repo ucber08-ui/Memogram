@@ -111,8 +111,8 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
         setOnItemClickListener((view, position) -> {
             IconHolderView holderView = (IconHolderView) view;
             LauncherIconController.LauncherIcon icon = availableIcons.get(position);
-            if (icon.premium && !UserConfig.hasPremiumOnAccounts()) {
-                fragment.showDialog(new PremiumFeatureBottomSheet(fragment, PremiumPreviewFragment.PREMIUM_FEATURE_APPLICATION_ICONS, true));
+            if (icon.premium && !org.telegram.messenger.MemoPremium.isActive()) {
+                fragment.presentFragment(new org.telegram.ui.MemoPremiumActivity());
                 return;
             }
 
@@ -153,14 +153,6 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
     private void updateIconsVisibility() {
         availableIcons.clear();
         availableIcons.addAll(Arrays.asList(LauncherIconController.LauncherIcon.values()));
-        if (MessagesController.getInstance(currentAccount).premiumFeaturesBlocked()) {
-            for (int i = 0; i < availableIcons.size(); i++) {
-                if (availableIcons.get(i).premium) {
-                    availableIcons.remove(i);
-                    i--;
-                }
-            }
-        }
         getAdapter().notifyDataSetChanged();
         invalidateItemDecorations();
 
@@ -296,7 +288,7 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
             iconView.setSquare(fullArt);
 
             MarginLayoutParams params = (MarginLayoutParams) titleView.getLayoutParams();
-            if (icon.premium && !UserConfig.hasPremiumOnAccounts()) {
+            if (icon.premium && !org.telegram.messenger.MemoPremium.isActive()) {
                 SpannableString str = new SpannableString("d " + icon.getTitle());
                 ColoredImageSpan span = new ColoredImageSpan(R.drawable.msg_mini_premiumlock);
                 span.setTopOffset(1);

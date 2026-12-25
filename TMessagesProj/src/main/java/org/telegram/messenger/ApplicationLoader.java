@@ -390,27 +390,8 @@ public class ApplicationLoader extends Application {
     });
 
     public static void startPushService() {
-        SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
-        boolean enabled;
-        if (preferences.contains("pushService")) {
-            enabled = preferences.getBoolean("pushService", true);
-        } else {
-            enabled = true;
-        }
-        if (enabled) {
-            try {
-                Intent service = new Intent(applicationContext, NotificationsService.class);
-                if (Build.VERSION.SDK_INT >= 26) {
-                    applicationContext.startForegroundService(service);
-                } else {
-                    applicationContext.startService(service);
-                }
-            } catch (Throwable ignore) {
-
-            }
-        } else {
-            applicationContext.stopService(new Intent(applicationContext, NotificationsService.class));
-        }
+        // Hologram does not stay running after the user leaves it.
+        applicationContext.stopService(new Intent(applicationContext, NotificationsService.class));
     }
 
     @Override

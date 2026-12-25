@@ -26,7 +26,7 @@ public class UserConfig extends BaseController {
 
     public static int selectedAccount;
     public final static int MAX_ACCOUNT_DEFAULT_COUNT = 5;
-    public final static int MAX_ACCOUNT_COUNT = 5;
+    public final static int MAX_ACCOUNT_COUNT = 10;
 
     private final Object sync = new Object();
     private volatile boolean configLoaded;
@@ -123,7 +123,7 @@ public class UserConfig extends BaseController {
     }
 
     public static int getMaxAccountCount() {
-        return MAX_ACCOUNT_COUNT;
+        return MemoPremium.isActive() ? MAX_ACCOUNT_COUNT : MAX_ACCOUNT_DEFAULT_COUNT;
     }
 
     public int getNewMessageId() {

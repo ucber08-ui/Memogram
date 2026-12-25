@@ -114,6 +114,8 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
     private boolean justCreated = false;
     private boolean startPressed = false;
     private Drawable logoDrawable;
+    private android.widget.ImageView introImage;
+    private static final int[] INTRO_IMAGES = {R.drawable.memo_intro_1, R.drawable.memo_intro_2, R.drawable.memo_intro_3, R.drawable.memo_intro_4, R.drawable.memo_intro_5, R.drawable.memo_premium_logo};
     private CharSequence[] titles;
     private String[] messages;
     private int currentViewPagerPage;
@@ -134,20 +136,20 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         MessagesController.getGlobalMainSettings().edit().putLong("intro_crashed_time", System.currentTimeMillis()).apply();
 
         titles = new CharSequence[]{
-                null,
-                LocaleController.getString(R.string.Page2Title),
-                LocaleController.getString(R.string.Page3Title),
-                LocaleController.getString(R.string.Page5Title),
-                LocaleController.getString(R.string.Page4Title),
-                LocaleController.getString(R.string.Page6Title)
+                "Hologram",
+                "Ghost Mode \uD83D\uDC7B",
+                "Anti-Delete \uD83D\uDEE1\uFE0F",
+                "Smart Tools \uD83C\uDF10",
+                "Personalization \uD83C\uDFA8",
+                "Hologram Premium \uD83D\uDC8E"
         };
         messages = new String[]{
-                LocaleController.getString(R.string.Page1Message),
-                LocaleController.getString(R.string.Page2Message),
-                LocaleController.getString(R.string.Page3Message),
-                LocaleController.getString(R.string.Page5Message),
-                LocaleController.getString(R.string.Page4Message),
-                LocaleController.getString(R.string.Page6Message)
+                "Messaging, Reimagined \u2728\nExperience messaging with powerful features designed around you.",
+                "Your Privacy. Your Rules.\nStay invisible, hide your online status and control your digital presence.",
+                "Deleted? Not for You.\nKeep messages even after they're deleted by others.",
+                "More Power in Every Chat.\nTranslate messages, convert voice to text and save important messages.",
+                "Make Every Detail Yours.\nTransform your chats with exclusive themes, backgrounds and icons.",
+                "Unlock the Full Experience.\nEnjoy exclusive benefits with Hologram Premium."
         };
         return true;
     }
@@ -156,9 +158,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
     public View createView(Context context) {
         logoDrawable = context.getResources().getDrawable(R.drawable.telegram_logo).mutate();
         logoDrawable.setBounds(0, dp(8.666f), dp(115), dp(35));
-        SpannableStringBuilder ssb = new SpannableStringBuilder(LocaleController.getString(R.string.Page1Title));
-        ssb.setSpan(new ImageSpan(logoDrawable), 0, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        titles[0] = ssb;
+
 
 
         actionBar.setAddToContainer(false);
@@ -249,7 +249,10 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         frameContainerView.addView(frameLayout2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 0, 78, 0, 0));
 
         TextureView textureView = new TextureView(context);
-        frameLayout2.addView(textureView, LayoutHelper.createFrame(ICON_WIDTH_DP, ICON_HEIGHT_DP, Gravity.CENTER));
+        // Still pictures replace the animated Telegram scenes; the GL view is never attached.
+        introImage = new android.widget.ImageView(context);
+        introImage.setImageResource(INTRO_IMAGES[0]);
+        frameLayout2.addView(introImage, LayoutHelper.createFrame(ICON_WIDTH_DP, ICON_HEIGHT_DP + 20, Gravity.CENTER));
         textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override
             public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
@@ -314,6 +317,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             @Override
             public void onPageSelected(int i) {
                 currentViewPagerPage = i;
+                introImage.setImageResource(INTRO_IMAGES[Math.max(0, Math.min(i, INTRO_IMAGES.length - 1))]);
             }
 
             @Override

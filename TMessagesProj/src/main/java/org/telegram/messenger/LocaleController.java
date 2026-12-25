@@ -4791,9 +4791,20 @@ public class LocaleController {
         return MEMO_NAME.matcher(value).replaceAll("Hologram");
     }
 
+    /** Login codes are delivered by Telegram (its apps, SMS or calls), so these texts must say Telegram. */
+    private static boolean isLoginCodeText(String key, @StringRes int stringRes) {
+        if (key == null && stringRes != 0) {
+            try {
+                key = ApplicationLoader.applicationContext.getResources().getResourceEntryName(stringRes);
+            } catch (Exception ignored) {}
+        }
+        return key != null && key.startsWith("Sent");
+    }
+
     @Nullable
     private String getStringV2(String key, @StringRes int stringRes, String fallback) {
-        return memoBrand(getRawString(key, stringRes, fallback));
+        final String value = getRawString(key, stringRes, fallback);
+        return isLoginCodeText(key, stringRes) ? value : memoBrand(value);
     }
 
     @Nullable

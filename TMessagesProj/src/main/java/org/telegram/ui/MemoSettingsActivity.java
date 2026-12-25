@@ -66,14 +66,8 @@ public class MemoSettingsActivity extends BaseFragment {
         addRow(context, list, "Chat mavzulari", () -> presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC)));
         addRow(context, list, "Fon rasmlari", () -> presentFragment(new WallpapersListActivity(WallpapersListActivity.TYPE_ALL)));
 
-        addHeader(context, list, "Bildirishnomalar");
-        addRow(context, list, "Batareya cheklovini o'chirish", () -> {
-            try {
-                getParentActivity().startActivity(new android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-            } catch (Exception e) {
-                org.telegram.messenger.FileLog.e(e);
-            }
-        });
+        addHeader(context, list, "Hologram Premium");
+        addRow(context, list, "Hologram Premium \uD83D\uDC8E", () -> presentFragment(new MemoPremiumActivity()));
 
         TextView info = new TextView(context);
         info.setText("Ghost Mode Telegram API qoidalariga zid, akkaunt cheklanishi mumkin. Anti-Delete faqat shu telefonga yetib kelgan xabarlarni saqlaydi. Yo'qoladigan va himoyalangan xabarlar saqlanmaydi.");

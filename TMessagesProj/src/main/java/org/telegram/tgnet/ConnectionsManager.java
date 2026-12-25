@@ -292,12 +292,8 @@ public class ConnectionsManager extends BaseController {
     }
 
     public boolean isPushConnectionEnabled() {
-        SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
-        if (preferences.contains("pushConnection")) {
-            return preferences.getBoolean("pushConnection", true);
-        } else {
-            return true;
-        }
+        // Hologram does not keep a connection open after the user leaves it.
+        return false;
     }
 
     public long getCurrentTimeMillis() {
