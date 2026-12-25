@@ -1,0 +1,128 @@
+package org.telegram.ui;
+
+import static org.telegram.messenger.AndroidUtilities.dp;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.os.SystemClock;
+import android.view.View;
+
+import org.telegram.messenger.MemoSeason;
+import org.telegram.messenger.R;
+
+import java.util.Random;
+
+/** Seasonal decoration on top of the bottom menu and a few small things falling over it. */
+public class MemoSeasonView extends View {
+
+    private static final int COUNT = 10;
+
+    private final View tabsWrapper;
+    private final View tabs;
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final RectF rect = new RectF();
+    private final Random random = new Random();
+
+    private int season = -1;
+    private Bitmap decoration;
+    private Bitmap[] particles;
+
+    private final float[] x = new float[COUNT];
+    private final float[] y = new float[COUNT];
+    private final float[] speed = new float[COUNT];
+    private final float[] size = new float[COUNT];
+    private final float[] phase = new float[COUNT];
+    private final float[] spin = new float[COUNT];
+    private boolean placed;
+    private long lastTime;
+
+    public MemoSeasonView(Context context, View tabsWrapper, View tabs) {
+        super(context);
+        this.tabsWrapper = tabsWrapper;
+        this.tabs = tabs;
+    }
+
+    private Bitmap load(int id) {
+        return BitmapFactory.decodeResource(getResources(), id);
+    }
+
+    private void checkSeason() {
+        int current = MemoSeason.index();
+        if (current == season) {
+            return;
+        }
+        season = current;
+        int[][] ids = {
+                {R.drawable.memo_season_winter, R.drawable.memo_particle_winter_0},
+                {R.drawable.memo_season_spring, R.drawable.memo_particle_spring_0, R.drawable.memo_particle_spring_1},
+                {R.drawable.memo_season_summer, R.drawable.memo_particle_summer_0, R.drawable.memo_particle_summer_1},
+                {R.drawable.memo_season_autumn, R.drawable.memo_particle_autumn_0, R.drawable.memo_particle_autumn_1}
+        };
+        decoration = load(ids[season][0]);
+        particles = new Bitmap[ids[season].length - 1];
+        for (int i = 0; i < particles.length; i++) {
+            particles[i] = load(ids[season][i + 1]);
+        }
+    }
+
+    private void reset(int i, float top) {
+        x[i] = random.nextFloat() * getWidth();
+        y[i] = top;
+        speed[i] = dp(14 + random.nextInt(16));
+        size[i] = dp(10 + random.nextInt(5));
+        phase[i] = random.nextFloat() * 6.28f;
+        spin[i] = random.nextFloat() * 60 - 30;
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        if (getWidth() == 0 || tabs.getWidth() == 0) {
+            return;
+        }
+        checkSeason();
+
+        // the decoration image is drawn for a 561px wide menu, with 12px sides and 45px above it
+        float margin = dp(DialogsActivity.MAIN_TABS_MARGIN);
+        float pillLeft = tabsWrapper.getLeft() + tabs.getLeft() + margin;
+        float pillTop = tabsWrapper.getTop() + tabs.getTop() + margin - getTop();
+        float pillWidth = tabs.getWidth() - margin * 2;
+        float k = pillWidth / 561f;
+        rect.set(pillLeft - 12 * k, pillTop - 45 * k, pillLeft + pillWidth + 12 * k, pillTop + 40 * k);
+        paint.setAlpha(255);
+        canvas.drawBitmap(decoration, null, rect, paint);
+
+        long now = SystemClock.elapsedRealtime();
+        float dt = Math.min(50, now - lastTime) / 1000f;
+        lastTime = now;
+        if (!placed) {
+            placed = true;
+            for (int i = 0; i < COUNT; i++) {
+                reset(i, random.nextFloat() * getHeight());
+            }
+        }
+        for (int i = 0; i < COUNT; i++) {
+            y[i] += speed[i] * dt;
+            phase[i] += dt * 1.5f;
+            if (y[i] > getHeight() + size[i]) {
+                reset(i, -size[i]);
+            }
+            Bitmap bitmap = particles[i % particles.length];
+            float w = size[i];
+            float h = w * bitmap.getHeight() / bitmap.getWidth();
+            float px = x[i] + (float) Math.sin(phase[i]) * dp(8);
+            canvas.save();
+            canvas.rotate((float) Math.sin(phase[i] * 0.7f) * spin[i], px, y[i]);
+            rect.set(px - w / 2, y[i] - h / 2, px + w / 2, y[i] + h / 2);
+            paint.setAlpha(Math.min(255, (int) (255 * Math.min(1f, y[i] / dp(30) + 0.2f))));
+            if (y[i] > -h) {
+                canvas.drawBitmap(bitmap, null, rect, paint);
+            }
+            canvas.restore();
+        }
+        postInvalidateOnAnimation();
+    }
+}
